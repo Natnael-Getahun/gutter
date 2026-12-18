@@ -1,0 +1,96 @@
+/* Gutter design tokens: one shared vocabulary for every surface.
+ *
+ * Colour roles come from the four palettes injected by app/read/theme-boot.js
+ * (--paper, --ink, --muted, --rule, --card, --accent, --danger).  This file
+ * derives the rest of the palette (surfaces, fields, soft accent fills,
+ * shadows, focus, motion, type and spacing) from those roles so shell, reader
+ * chrome, injected owner styles and supporting screens stay one product in
+ * light / sepia / dark / dim.
+ */
+
+:root {
+  /* Type roles: sans UI operates; Literata reads and carries quoted content. */
+  --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans Ethiopic', sans-serif;
+  --font-reading: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif',
+    'Noto Serif CJK SC', 'Noto Naskh Arabic', 'Noto Sans Hebrew', 'Noto Serif Devanagari', serif;
+
+  --text-xs: 0.75rem;      /* 12px captions, meta */
+  --text-sm: 0.8125rem;    /* 13px labels, controls */
+  --text-base: 0.875rem;   /* 14px UI body */
+  --text-md: 0.9375rem;    /* 15px comfortable body */
+  --text-lg: 1.0625rem;    /* 17px card titles */
+  --text-xl: 1.25rem;      /* 20px sheet/section titles */
+  --text-2xl: 1.75rem;     /* 28px page titles */
+
+  /* Shape */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  /* Spacing rhythm (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  /* Controls */
+  --control-h-sm: 32px;
+  --control-h: 38px;
+  --control-h-lg: 44px;
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 160ms;
+  --ease: cubic-bezier(0.2, 0.65, 0.35, 1);
+
+  /* Derived colour roles from the active theme palette */
+  --on-accent: var(--accent-ink, #fffaf0);
+  --surface: var(--card);
+  --surface-raised: var(--card);
+  --surface-subtle: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  --surface-hover: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --field-bg: color-mix(in srgb, var(--card) 55%, var(--paper));
+  --field-border: color-mix(in srgb, var(--ink) 16%, var(--rule));
+  --rule-soft: color-mix(in srgb, var(--rule) 62%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-softer: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, var(--rule));
+  /* Accent-toned text that stays >=4.5:1 on soft accent fills in every theme. */
+  --accent-text: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+  --danger-line: color-mix(in srgb, var(--danger) 42%, var(--rule));
+  --scrim: color-mix(in srgb, var(--ink) 28%, transparent);
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-sm: 0 2px 8px color-mix(in srgb, var(--ink) 10%, transparent);
+  --shadow-md: 0 10px 28px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-lg: 0 20px 52px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+:root[data-theme='dark'],
+:root[data-theme='dim'] {
+  --on-accent: #17140f;
+  --surface-subtle: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --surface-hover: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  --field-bg: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --field-border: color-mix(in srgb, var(--ink) 20%, var(--rule));
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --field-border: color-mix(in srgb, var(--ink) 45%, var(--rule));
+    --rule-soft: color-mix(in srgb, var(--rule) 88%, transparent);
+  }
+}

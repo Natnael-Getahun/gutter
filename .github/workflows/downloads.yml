@@ -1,0 +1,38 @@
+name: Update download counts
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Refresh docs/downloads.json from GitHub Release asset counts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/update-download-counts.mjs
+
+      - name: Commit the snapshot if it changed
+        run: |
+          if git diff --quiet -- docs/downloads.json docs/downloads-badge.svg; then
+            echo "download counts unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/downloads.json docs/downloads-badge.svg
+          git commit -m "Update download counts"
+          git push

@@ -1,0 +1,15 @@
+# Optional systemd user unit example for the Gutter loopback server.
+# Edit the paths for your install location; place at ~/.config/systemd/user/gutter.service
+[Unit]
+Description=Gutter local EPUB server (loopback only)
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=GUTTER_PORT=4173
+WorkingDirectory=%h/.local/share/gutter/app
+ExecStart=/usr/bin/env node %h/.local/share/gutter/app/app/shell/serve.mjs
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

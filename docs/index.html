@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gutter — a quiet, local-first EPUB reader</title>
+    <meta name="description" content="Gutter is a quiet, local-first EPUB reader with anchored margin notes, a Notebook index, whole-library custody and optional sync through your own private GitHub and Hugging Face remotes." />
+    <meta name="theme-color" content="#2f2a24" />
+    <link rel="icon" href="brand/mark.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Gutter — a quiet reader with notes in the margin" />
+    <meta property="og:description" content="Download Gutter 0.1.0 for Ubuntu/Debian, Fedora, Arch/Omarchy, any Linux, Windows or Android. Free, local-first, MIT." />
+    <meta property="og:image" content="brand/og-card.png" />
+    <style>
+      @font-face {
+        font-family: 'Literata';
+        src: url('assets/Literata.ttf') format('truetype');
+        font-weight: 200 900;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        --ink: #2f2a24;
+        --ink-2: #3a342d;
+        --paper: #f7f3ea;
+        --paper-2: #f0e9da;
+        --card: #fbf8f1;
+        --quiet: #4d463c;
+        --muted-on-ink: #d8d0c2;
+        --mustard: #c9a227;
+        --mustard-ink: #7a6114;
+        --rule: #d8cfbd;
+        --rule-dark: rgba(247, 243, 234, 0.18);
+        --focus: #c9a227;
+        --serif: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+        --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+      body { font-family: var(--sans); font-size: 17px; line-height: 1.65; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+      ::selection { background: rgba(201, 162, 39, 0.35); color: var(--ink); }
+      img { max-width: 100%; height: auto; display: block; }
+      a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      a:hover { color: var(--mustard-ink); }
+      .on-ink a:hover { color: var(--mustard); }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      code { font-family: var(--mono); font-size: 0.88em; }
+      .wrap { width: min(1140px, calc(100% - 44px)); margin: 0 auto; }
+      .on-ink { background: var(--ink); color: var(--paper); }
+      .on-ink ::selection { background: rgba(201, 162, 39, 0.55); color: var(--ink); }
+      h1, h2, h3 { font-family: var(--serif); line-height: 1.12; margin: 0 0 16px; font-weight: 600; letter-spacing: -0.018em; text-wrap: balance; }
+      h1 { font-size: clamp(2.5rem, 5.1vw, 4.7rem); line-height: 1.03; letter-spacing: -0.022em; }
+      h2 { font-size: clamp(1.75rem, 3.2vw, 2.55rem); }
+      h3 { font-size: 1.22rem; letter-spacing: -0.008em; }
+      p { margin: 0 0 16px; }
+      .lede { font-family: var(--serif); font-size: clamp(1.12rem, 1.9vw, 1.34rem); line-height: 1.5; color: var(--muted-on-ink); max-width: 34em; }
+      .quiet { color: var(--quiet); }
+      .on-ink .quiet { color: var(--muted-on-ink); }
+
+      /* Top bar + hero */
+      .hero-shell { padding-bottom: 64px; }
+      .topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; padding: 22px 0 0; }
+      .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; margin-right: auto; min-width: 0; }
+      .brand:hover { color: var(--paper); }
+      .brand-chip { width: 40px; height: 40px; border-radius: 11px; background: var(--paper); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
+      .brand-chip img { width: 30px; height: 30px; }
+      .brand-name { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; letter-spacing: -0.01em; }
+      nav.links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 2px; font-size: 0.94rem; }
+      nav.links a { text-decoration: none; padding: 9px 12px; border-radius: 7px; color: var(--muted-on-ink); }
+      nav.links a:hover { color: var(--paper); background: var(--ink-2); }
+      nav.links a.nav-cta { color: var(--paper); border: 1px solid var(--rule-dark); margin-left: 6px; }
+      .hero { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 54px; align-items: center; padding: 66px 0 8px; }
+      .hero-copy h1 { color: var(--paper); margin-bottom: 22px; }
+      .meta-line { margin: 18px 0 0; font-size: 0.86rem; color: var(--muted-on-ink); letter-spacing: 0.01em; }
+      .meta-line .dot { opacity: 0.55; padding: 0 6px; }
+      .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 26px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 0.97rem; border: 1px solid var(--rule-dark); color: var(--paper); background: transparent; transition: background 140ms ease, border-color 140ms ease, color 140ms ease; }
+      .btn:hover { background: var(--ink-2); color: var(--paper); border-color: var(--muted-on-ink); }
+      .btn.primary { background: var(--mustard); color: var(--ink); border-color: var(--mustard); }
+      .btn.primary:hover { background: #d8b238; color: var(--ink); border-color: #d8b238; }
+      .count-link { display: inline-flex; align-items: baseline; gap: 6px; color: var(--muted-on-ink); text-decoration: underline; text-decoration-color: var(--rule-dark); font-size: 0.9rem; padding: 8px 2px; }
+      .count-link strong { color: var(--paper); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+      /* Installer card */
+      .installer { background: var(--paper); color: var(--ink); border-radius: 16px; padding: 24px 24px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.12); scroll-margin-top: 20px; }
+      .installer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      .installer h2 { font-size: 1.72rem; margin: 0; }
+      .detected { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 600; color: var(--mustard-ink); background: var(--paper-2); border: 1px solid var(--rule); padding: 5px 10px; border-radius: 999px; margin-top: 6px; }
+      .detected::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mustard); display: inline-block; }
+      .platform-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 18px; }
+      .platform-tabs button { flex: 1 1 auto; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 7px; background: transparent; font-size: 0.9rem; font-weight: 600; color: var(--quiet); }
+      .platform-tabs button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.45); }
+      .platform-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: 0 1px 3px rgba(47, 42, 36, 0.25); }
+      .platform-panel { display: block; }
+      html.js .platform-panel { display: none; }
+      html.js .platform-panel.is-active { display: block; }
+      .panel-hint { font-size: 0.87rem; color: var(--quiet); margin: 0 0 12px; }
+      .pkg-list { display: grid; gap: 6px; margin: 0 0 14px; }
+      .pkg-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 9px 12px; min-height: 44px; background: var(--card); border: 1px solid var(--rule); border-radius: 9px; font-size: 0.9rem; color: var(--ink); }
+      .pkg-option:hover { border-color: var(--mustard); background: #fffdf8; }
+      .pkg-option[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; background: #fffdf8; }
+      .pkg-option .pkg-name { font-weight: 600; }
+      .pkg-option .pkg-ext { font-family: var(--mono); font-size: 0.78rem; color: var(--quiet); background: var(--paper-2); padding: 2px 7px; border-radius: 5px; }
+      .pkg-option .pkg-rec { font-size: 0.72rem; font-weight: 700; color: var(--mustard-ink); margin-left: 6px; }
+      .cmd-row { display: flex; align-items: stretch; gap: 8px; margin: 0 0 12px; }
+      .cmd-row code { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 11px 12px; background: var(--ink); color: var(--paper); border-radius: 9px; font-size: 0.8rem; line-height: 1.45; overflow-x: auto; white-space: nowrap; }
+      .copy-btn { flex: 0 0 auto; min-height: 44px; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--rule); background: var(--card); font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+      .copy-btn:hover { border-color: var(--mustard); background: #fffdf8; }
+      .dl-btn { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 18px; border-radius: 9px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 0.96rem; }
+      .dl-btn:hover { background: #423a32; color: var(--paper); }
+      .install-note { font-size: 0.82rem; color: var(--quiet); margin: 12px 0 0; line-height: 1.5; }
+      .installer-foot { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 12px; font-size: 0.82rem; color: var(--quiet); display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }
+      .installer-foot a { color: var(--quiet); }
+      .installer-foot a:hover { color: var(--mustard-ink); }
+      [hidden] { display: none !important; }
+      html:not(.js) .platform-tabs { display: none; }
+      html:not(.js) .platform-panel { border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 16px; }
+      html:not(.js) .platform-panel:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+
+      /* Sections */
+      section.band { padding: 76px 0; }
+      section.band + section.band { border-top: 1px solid var(--rule); }
+      .section-intro { max-width: 44rem; color: var(--quiet); margin-bottom: 34px; }
+      .plate { margin: 30px 0 0; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: 0 14px 36px rgba(47, 42, 36, 0.08); }
+      .plate a { display: block; }
+      .plate figcaption { font-size: 0.88rem; color: var(--quiet); padding: 13px 18px; border-top: 1px solid var(--rule); }
+
+      .feature-rows { border-top: 1px solid var(--rule); }
+      .feature-row { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 7.8fr); gap: 14px 40px; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+      .feature-row h3 { margin: 0; }
+      .feature-row p { margin: 0; color: var(--quiet); max-width: 66ch; }
+
+      .shots-band { background: var(--paper-2); }
+      .shots { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+      figure.shot { margin: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--card); }
+      figure.shot figcaption { font-size: 0.84rem; color: var(--quiet); padding: 10px 14px; border-top: 1px solid var(--rule); }
+      .phone-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 20px; align-items: start; }
+      .phone-row figure.shot img { max-height: 520px; width: auto; margin: 0 auto; }
+
+      .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+      table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 560px; }
+      th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+      tbody tr:last-child td { border-bottom: 0; }
+      th { font-family: var(--serif); font-weight: 600; font-size: 0.98rem; background: var(--paper-2); }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      td a { font-weight: 600; }
+      .counts-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; margin: 16px 0 0; font-size: 0.86rem; color: var(--quiet); }
+      .counts-meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .counts-note { font-size: 0.85rem; color: var(--quiet); margin: 12px 0 0; max-width: 62rem; }
+
+      .limits-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 46px; border-top: 1px solid var(--rule); }
+      .limit { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+      .limit strong { display: block; font-family: var(--serif); font-size: 1.04rem; font-weight: 600; margin-bottom: 4px; }
+      .limit span { color: var(--quiet); font-size: 0.94rem; line-height: 1.6; }
+
+      .docs-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 46px; border-top: 1px solid var(--rule); }
+      .doc-link { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+      .doc-link strong { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+      .doc-link span { color: var(--quiet); font-size: 0.88rem; text-align: right; }
+      .doc-link:hover strong { color: var(--mustard-ink); }
+
+      footer.site { padding: 42px 0 50px; }
+      .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; align-items: center; }
+      footer.site p { margin: 0; color: var(--muted-on-ink); font-size: 0.88rem; }
+      footer.site a { color: var(--paper); }
+      footer.site a:hover { color: var(--mustard); }
+      .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.88rem; }
+
+      @media (max-width: 960px) {
+        .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 46px; }
+        .hero-shell { padding-bottom: 46px; }
+        .lede { max-width: 40em; }
+        .shots { grid-template-columns: minmax(0, 1fr); }
+        section.band { padding: 58px 0; }
+      }
+      @media (max-width: 680px) {
+        body { font-size: 16px; }
+        .wrap { width: min(1140px, calc(100% - 30px)); }
+        .topbar { padding-top: 16px; }
+        nav.links a { padding: 8px 9px; font-size: 0.88rem; }
+        nav.links a.nav-cta { margin-left: 2px; }
+        .installer { padding: 20px 16px 18px; border-radius: 13px; }
+        .feature-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 20px 0; }
+        .limits-grid, .docs-list { grid-template-columns: minmax(0, 1fr); }
+        .phone-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .phone-row figure.shot figcaption { font-size: 0.74rem; padding: 8px; }
+        .doc-link { flex-direction: column; gap: 2px; }
+        .doc-link span { text-align: left; }
+        .cmd-row { flex-wrap: wrap; }
+        .cmd-row code { flex-basis: 100%; }
+        .copy-btn { width: 100%; }
+      }
+      @media (max-width: 520px) {
+        .phone-row { grid-template-columns: minmax(0, 1fr); }
+        .phone-row figure.shot img { max-height: 560px; }
+        .platform-tabs button { flex: 1 1 44%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; }
+      }
+    </style>
+    <script>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <div class="on-ink hero-shell">
+      <header class="wrap topbar">
+        <a class="brand" href="index.html" aria-label="Gutter home">
+          <span class="brand-chip"><img src="brand/mark.svg" alt="" width="30" height="30" /></span>
+          <span class="brand-name">Gutter</span>
+        </a>
+        <nav class="links" aria-label="Primary">
+          <a href="#install">Install</a>
+          <a href="#showcase">Showcase</a>
+          <a href="#features">Features</a>
+          <a href="#downloads">Downloads</a>
+          <a href="#docs">Docs</a>
+          <a class="nav-cta" href="#" data-repo-path="">GitHub ↗</a>
+        </nav>
+      </header>
+
+      <main class="wrap hero">
+        <div class="hero-copy">
+          <h1>A quiet reader with notes in the margin.</h1>
+          <p class="lede">Gutter keeps your EPUB books, highlights, margin notes and reading history on your device. Free, local-first and MIT-licensed: no account, no store, no telemetry.</p>
+          <div class="hero-actions">
+            <a class="btn primary" id="hero-download" href="#install">Choose your download</a>
+            <a class="btn" href="#showcase">See it reading</a>
+            <a class="count-link" href="#downloads"><strong data-total="all">—</strong> release downloads</a>
+          </div>
+          <p class="meta-line">v0.1.0 <span class="dot">·</span> MIT <span class="dot">·</span> Linux, Windows, Android &amp; web <span class="dot">·</span> Optional sync through your own remotes</p>
+        </div>
+
+        <section class="installer" id="install" aria-labelledby="install-heading">
+          <div class="installer-head">
+            <h2 id="install-heading">Install Gutter</h2>
+            <span class="detected" id="detected">Checking your device…</span>
+          </div>
+
+          <div class="platform-tabs" role="group" aria-label="Choose your platform">
+            <button type="button" data-platform="linux" aria-pressed="true">Linux</button>
+            <button type="button" data-platform="windows" aria-pressed="false">Windows</button>
+            <button type="button" data-platform="android" aria-pressed="false">Android</button>
+            <button type="button" data-platform="web" aria-pressed="false">Web / PWA</button>
+          </div>
+
+          <div class="platform-panel" data-panel="linux">
+            <p class="panel-hint" id="linux-hint">Pick the package for your distribution. Every Linux package needs Node.js 20+ and Chrome or Chromium for the app window.</p>
+            <div class="pkg-list" role="group" aria-label="Linux package">
+              <button type="button" class="pkg-option" data-pkg="deb" aria-pressed="true">
+                <span><span class="pkg-name">Debian / Ubuntu</span><span class="pkg-rec" data-rec="deb" hidden>Recommended</span></span>
+                <span class="pkg-ext">.deb</span>
+              </button>
+              <button type="button" class="pkg-option" data-pkg="rpm-fedora" aria-pressed="false">
+                <span><span class="pkg-name">Fedora / RHEL</span><span class="pkg-rec" data-rec="rpm-fedora" hidden>Recommended</span></span>
+                <span class="pkg-ext">.rpm</span>
+              </button>
+              <button type="button" class="pkg-option" data-pkg="rpm-suse" aria-pressed="false">
+                <span><span class="pkg-name">openSUSE</span></span>
+                <span class="pkg-ext">.rpm</span>
+              </button>
+              <button type="button" class="pkg-option" data-pkg="arch" aria-pressed="false">
+                <span><span class="pkg-name">Arch / Omarchy / Manjaro</span><span class="pkg-rec" data-rec="arch" hidden>Recommended</span></span>
+                <span class="pkg-ext">.pkg.tar.zst</span>
+              </button>
+              <button type="button" class="pkg-option" data-pkg="linux-tar" aria-pressed="false">
+                <span><span class="pkg-name">Any other Linux</span><span class="pkg-rec" data-rec="linux-tar" hidden>Recommended</span></span>
+                <span class="pkg-ext">.tar.gz</span>
+              </button>
+            </div>
+            <div class="cmd-row">
+              <code id="cmd-linux">sudo apt install ./gutter_0.1.0_all.deb</code>
+              <button type="button" class="copy-btn" data-copy="cmd-linux">Copy</button>
+            </div>
+            <a class="dl-btn" id="dl-linux" href="#" data-asset="gutter_0.1.0_all.deb">Download .deb package</a>
+            <p class="install-note" id="note-linux">Install Node.js 20 or newer first if your distribution ships an older Node (Ubuntu 22.04/24.04 ship older versions; NodeSource or nvm is the usual route). Then install the downloaded package. No admin? Use the universal tarball or static PWA instead.</p>
+          </div>
+
+          <div class="platform-panel" data-panel="windows">
+            <div class="cmd-row">
+              <code id="cmd-windows">Expand-Archive .\gutter-0.1.0-windows.zip . ; .\gutter-0.1.0-windows\gutter.ps1</code>
+              <button type="button" class="copy-btn" data-copy="cmd-windows">Copy</button>
+            </div>
+            <a class="dl-btn" id="dl-windows" href="#" data-asset="gutter-0.1.0-windows.zip">Download Windows zip</a>
+            <p class="install-note">Extract the zip and run <code>gutter.ps1</code> in PowerShell or <code>gutter.cmd</code> in CMD. Requires Node.js 20+ and installed Edge or Chrome. The Windows launchers are static-reviewed only; they have not been run on a Windows host in this project yet.</p>
+          </div>
+
+          <div class="platform-panel" data-panel="android">
+            <div class="cmd-row">
+              <code id="cmd-android">adb install gutter-0.1.0-android.apk</code>
+              <button type="button" class="copy-btn" data-copy="cmd-android">Copy</button>
+            </div>
+            <a class="dl-btn" id="dl-android" href="#" data-asset="gutter-0.1.0-android.apk">Download Android APK</a>
+            <p class="install-note">Signed with the release key (package <code>dev.gutter.reader</code>, version 0.1.0, versionCode 10). Open the APK on your phone and allow installation from this source; or use <code>adb install</code>. Android is a WebView app with local OPFS storage.</p>
+          </div>
+
+          <div class="platform-panel" data-panel="web">
+            <div class="cmd-row">
+              <code id="cmd-web">unzip gutter-0.1.0-static.zip -d gutter-pwa &amp;&amp; python3 -m http.server -d gutter-pwa 8080</code>
+              <button type="button" class="copy-btn" data-copy="cmd-web">Copy</button>
+            </div>
+            <a class="dl-btn" id="dl-web" href="#" data-asset="gutter-0.1.0-static.zip">Download static PWA zip</a>
+            <p class="install-note">Serve the extracted files on any HTTPS host (or locally for a test) and install it as a PWA from your browser menu. No Node server is required; sync uses the manual token form. There is no native macOS or iOS app.</p>
+          </div>
+
+          <noscript><p class="install-note">Download links and per-package counts need JavaScript on this page. The same files are listed on the project&rsquo;s GitHub Releases page.</p></noscript>
+
+          <div class="installer-foot">
+            <span>Every file is on the <a href="#" data-repo-path="releases/tag/v0.1.0">GitHub Release</a>.</span>
+            <a href="#" data-asset="SHA256SUMS">SHA256SUMS</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section class="band" id="showcase" aria-labelledby="showcase-heading">
+      <div class="wrap">
+        <h2 id="showcase-heading">Notes in the margin, at a glance</h2>
+        <p class="section-intro">A Gutenberg reading page dressed with Gutter&rsquo;s highlights, strikethroughs and anchored margin notes, the same page the app draws, composed as a designed plate.</p>
+        <figure class="plate">
+          <a href="graphics/annotated-epub-page.png" aria-label="Open the full-size annotated reading-page graphic">
+            <picture>
+              <source srcset="graphics/annotated-epub-page.webp" type="image/webp" />
+              <img src="graphics/annotated-epub-page.png" width="1800" height="1440" alt="Designed Gutter reading page for Chapter I of Alice's Adventures in Wonderland, with yellow, orange, pink, green, blue and purple highlights, underlines and strikethroughs and twelve italic margin notes with leader lines on both sides of the text." />
+            </picture>
+          </a>
+          <figcaption>The reading page: highlights, strikethroughs and anchored margin notes at varied distances. Text: <i>Alice&rsquo;s Adventures in Wonderland</i>, Project Gutenberg eBook #11, public domain. Designed plate, not an app screenshot.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band" id="features" aria-labelledby="features-heading">
+      <div class="wrap">
+        <h2 id="features-heading">Reading first, then everything that keeps the shelf safe</h2>
+        <p class="section-intro">No dashboard, no feed, no lock-in. The app stays close to the page and looks after the library around it.</p>
+        <div class="feature-rows">
+          <article class="feature-row">
+            <h3>Reading</h3>
+            <p>Reflowable EPUB 2 and EPUB 3 in Literata, four reading tones, text size, Scrolled or Paginated mode, contents, search, bookmarks and progress. Fixed-layout books are refused with an honest message.</p>
+          </article>
+          <article class="feature-row">
+            <h3>Highlights and margin notes</h3>
+            <p>The floating selection popup offers Highlight and Highlight + note. Notes appear beside the page with draggable leaders and a note card; the Marks list keeps them close.</p>
+          </article>
+          <article class="feature-row">
+            <h3>Notebook</h3>
+            <p>A read-only index of every mark and note across the library, grouped by book with real chapter titles, composable filters, search and Open at passage. There is no canvas or graph view.</p>
+          </article>
+          <article class="feature-row">
+            <h3>Whole-library custody</h3>
+            <p>Full and reading-data backups with checksums, restore preview and single-use undo, Verify library fixity checks, confirmed Recover with quarantine and device-local Recently removed.</p>
+          </article>
+          <article class="feature-row">
+            <h3>Quiet Insights</h3>
+            <p>Reading history from one owned session ledger: today, streaks, Week/Month/Year periods, a month calendar, optional daily goal and year in review. Nothing is invented for earlier days.</p>
+          </article>
+          <article class="feature-row">
+            <h3>Optional own-remote sync</h3>
+            <p>Bring your own private GitHub repository as the ledger and private Hugging Face dataset for book files. Tokens are sealed on device and never in backups; manual sync is default, automatic is opt-in.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band shots-band" id="screenshots" aria-labelledby="screenshots-heading">
+      <div class="wrap">
+        <h2 id="screenshots-heading">The real app at desktop and phone widths</h2>
+        <p class="section-intro">Original captures of the shipped build: the shelf, a page with a margin note, and the same reader at 412 px.</p>
+        <div class="shots">
+          <figure class="shot">
+            <img src="screenshots/notes-1440x900.png" width="1440" height="900" alt="A highlighted passage in Gutter with a margin note and leader line beside the text" />
+            <figcaption>Highlight with a margin note and leader line, 1440×900.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/shelf-1440x900.png" width="1440" height="900" alt="Gutter library shelf at 1440×900 with three books, search, filters and grid view" />
+            <figcaption>The library shelf, 1440×900.</figcaption>
+          </figure>
+        </div>
+        <div class="phone-row">
+          <figure class="shot">
+            <img src="screenshots/reading-412x915.png" width="412" height="915" alt="Gutter reading page on a phone at 412×915" />
+            <figcaption>Phone reading page.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/shelf-412x915.png" width="412" height="915" alt="Gutter library shelf on a phone at 412×915" />
+            <figcaption>Phone shelf.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/notebook-412x915.png" width="412" height="915" alt="Gutter Notebook index grouped by book on a phone at 412×915" />
+            <figcaption>Phone Notebook.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="downloads" aria-labelledby="downloads-heading">
+      <div class="wrap">
+        <h2 id="downloads-heading">Every download, counted</h2>
+        <p class="section-intro">Each package is a GitHub Release asset, so GitHub counts every download of every format. These numbers come from GitHub&rsquo;s public release metadata; no analytics script runs on this page.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Package</th><th scope="col">For</th><th scope="col">File</th><th scope="col" class="num">Downloads</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><a href="#" data-asset="gutter_0.1.0_all.deb">Debian / Ubuntu</a></td><td>Debian, Ubuntu, Mint, Pop!_OS</td><td><code>.deb</code></td><td class="num" data-download-count="gutter_0.1.0_all.deb">—</td></tr>
+              <tr><td><a href="#" data-asset="gutter-0.1.0-1.noarch.rpm">Fedora / RHEL / openSUSE</a></td><td>Fedora, RHEL, openSUSE</td><td><code>.rpm</code></td><td class="num" data-download-count="gutter-0.1.0-1.noarch.rpm">—</td></tr>
+              <tr><td><a href="#" data-asset="gutter-0.1.0-1-any.pkg.tar.zst">Arch / Omarchy</a></td><td>Arch, Omarchy, Manjaro, EndeavourOS</td><td><code>.pkg.tar.zst</code></td><td class="num" data-download-count="gutter-0.1.0-1-any.pkg.tar.zst">—</td></tr>
+              <tr><td><a href="#" data-asset="gutter-0.1.0-linux.tar.gz">Linux universal</a></td><td>Any Linux with Node 20+</td><td><code>.tar.gz</code></td><td class="num" data-download-count="gutter-0.1.0-linux.tar.gz">—</td></tr>
+              <tr><td><a href="#" data-asset="gutter-0.1.0-windows.zip">Windows</a></td><td>Windows with Node 20+ and Edge/Chrome</td><td><code>.zip</code></td><td class="num" data-download-count="gutter-0.1.0-windows.zip">—</td></tr>
+              <tr><td><a href="#" data-asset="gutter-0.1.0-android.apk">Android</a></td><td>Android 8+ (signed release APK)</td><td><code>.apk</code></td><td class="num" data-download-count="gutter-0.1.0-android.apk">—</td></tr>
+              <tr><td><a href="#" data-asset="gutter-0.1.0-static.zip">Static PWA</a></td><td>Any modern browser on any HTTPS host</td><td><code>.zip</code></td><td class="num" data-download-count="gutter-0.1.0-static.zip">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="counts-meta">
+          <span>Installer downloads <strong data-total="installers">—</strong></span>
+          <span>All release asset downloads <strong data-total="all">—</strong></span>
+          <span id="counts-status">Loading counts from GitHub…</span>
+        </p>
+        <p class="counts-note">The snapshot is refreshed by a scheduled GitHub Action and also lives in <a href="#" data-repo-path="blob/main/docs/downloads.json"><code>docs/downloads.json</code></a>. GitHub counts every download of a release asset; installing the PWA from a browser, package-manager installs after download and auto-generated source archives are not counted.</p>
+      </div>
+    </section>
+
+    <section class="band" id="limits" aria-labelledby="limits-heading">
+      <div class="wrap">
+        <h2 id="limits-heading">Honest limits, stated before you download</h2>
+        <p class="section-intro">Gutter is a young v0.1.0 project maintained by one person. Here is what it does not do, and what has not yet been run on real hardware.</p>
+        <div class="limits-grid">
+          <div class="limit"><strong>Reflowable EPUB 2 and 3 only</strong><span>Fixed-layout books are refused honestly. No PDF, MOBI, AZW3, FB2, CBZ, text-to-speech, AI, dictionary, OCR or translation.</span></div>
+          <div class="limit"><strong>No canvas or graph view</strong><span>Notes are anchored highlights and margin notes with a Notebook index.</span></div>
+          <div class="limit"><strong>No hosted service</strong><span>No Gutter account, cloud, paid plan, ads or telemetry. Sync uses your own GitHub and Hugging Face accounts and tokens.</span></div>
+          <div class="limit"><strong>Not end-to-end encrypted sync</strong><span>Tokens are sealed on device, but the remote files stored in your private GitHub and Hugging Face remotes are not end-to-end encrypted by Gutter.</span></div>
+          <div class="limit"><strong>Desktop is a local server plus browser window</strong><span>Linux packages install a launcher, desktop entry and icons; the app runs on Node.js 20+ and Chrome/Chromium. No native self-contained binary, auto-updater or iOS app.</span></div>
+          <div class="limit"><strong>Verified scope</strong><span>Windows launchers were static-reviewed only, not run on a Windows host; the Android APK was signature- and content-verified but not installed on a physical phone in the development environment.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="docs" aria-labelledby="docs-heading">
+      <div class="wrap">
+        <h2 id="docs-heading">Documentation</h2>
+        <p class="section-intro">Everything lives in the repository alongside the code.</p>
+        <div class="docs-list">
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/install.md"><strong>Install and launch</strong><span>Packages, launchers, Android signing, source build</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/sync.md"><strong>Sync setup</strong><span>Own GitHub + Hugging Face remotes, tokens, manual form</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/privacy.md"><strong>Privacy</strong><span>Local OPFS data, backups and what sync sends</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/user-guide.md"><strong>User guide</strong><span>Every shipped screen and control</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/faq.md"><strong>FAQ</strong><span>Formats, privacy, limits and troubleshooting</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/architecture.md"><strong>Architecture</strong><span>ES modules, OPFS store, anchor model, Notebook, sync</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/release-notes-v0.1.0.md"><strong>Release notes v0.1.0</strong><span>What is in this release and what is not</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/verification.md"><strong>Verification record</strong><span>Clean-copy checks, package checks and honest limits</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/development.md"><strong>Development</strong><span>Build, serve, conventions and packaging</span></a>
+          <a class="doc-link" href="#" data-repo-path="blob/main/docs/brand.md"><strong>Brand</strong><span>Mark, wordmark, palette, icons and licences</span></a>
+        </div>
+        <p class="quiet" style="margin-top:22px; font-size:0.9rem">Licence: MIT · Copyright (c) 2026 Gutter contributors · Literata under the SIL Open Font License · <a href="#" data-repo-path="blob/main/NOTICE.md">Notices</a></p>
+      </div>
+    </section>
+
+    <footer class="site on-ink">
+      <div class="wrap foot">
+        <div class="brand">
+          <span class="brand-chip"><img src="brand/mark.svg" alt="" width="30" height="30" /></span>
+          <span class="brand-name">Gutter</span>
+        </div>
+        <p>Local-first and dependency-free at runtime. No store, no account, no telemetry.</p>
+        <div class="foot-links">
+          <a href="#" data-repo-path="">GitHub</a>
+          <a href="#" data-repo-path="releases/tag/v0.1.0">Release v0.1.0</a>
+          <a href="#install">Install</a>
+          <a href="#docs">Docs</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const TAG = 'v0.1.0';
+        const params = new URLSearchParams(location.search);
+        let repoOwner = params.get('repo-owner') || '';
+        if (!repoOwner && /\.github\.io$/i.test(location.hostname)) repoOwner = location.hostname.split('.')[0];
+        const REPO = repoOwner ? `https://github.com/${repoOwner}/gutter` : '';
+        const BASE = REPO ? `${REPO}/releases/download/${TAG}/` : '';
+        const PKGS = {
+          'deb': { file: 'gutter_0.1.0_all.deb', label: 'Download .deb package', cmd: 'sudo apt install ./gutter_0.1.0_all.deb', platform: 'linux' },
+          'rpm-fedora': { file: 'gutter-0.1.0-1.noarch.rpm', label: 'Download .rpm package', cmd: 'sudo dnf install ./gutter-0.1.0-1.noarch.rpm', platform: 'linux' },
+          'rpm-suse': { file: 'gutter-0.1.0-1.noarch.rpm', label: 'Download .rpm package', cmd: 'sudo zypper install ./gutter-0.1.0-1.noarch.rpm', platform: 'linux' },
+          'arch': { file: 'gutter-0.1.0-1-any.pkg.tar.zst', label: 'Download Arch package', cmd: 'sudo pacman -U ./gutter-0.1.0-1-any.pkg.tar.zst', platform: 'linux' },
+          'linux-tar': { file: 'gutter-0.1.0-linux.tar.gz', label: 'Download Linux tarball', cmd: 'tar -xzf gutter-0.1.0-linux.tar.gz && ./gutter-0.1.0-linux/gutter', platform: 'linux' },
+          'windows': { file: 'gutter-0.1.0-windows.zip', label: 'Download Windows zip', cmd: 'Expand-Archive .\\gutter-0.1.0-windows.zip . ; .\\gutter-0.1.0-windows\\gutter.ps1', platform: 'windows' },
+          'android': { file: 'gutter-0.1.0-android.apk', label: 'Download Android APK', cmd: 'adb install gutter-0.1.0-android.apk', platform: 'android' },
+          'web': { file: 'gutter-0.1.0-static.zip', label: 'Download static PWA zip', cmd: 'unzip gutter-0.1.0-static.zip -d gutter-pwa && python3 -m http.server -d gutter-pwa 8080', platform: 'web' },
+        };
+        const PLATFORM_PKG = { linux: 'deb', windows: 'windows', android: 'android', web: 'web' };
+        const DISTRO_PKG = { ubuntu: 'deb', debian: 'deb', fedora: 'rpm-fedora', rhel: 'rpm-fedora', opensuse: 'rpm-suse', arch: 'arch' };
+        const state = { platform: 'linux', pkg: 'deb', detected: false };
+
+        const $ = (s, root = document) => root.querySelector(s);
+        const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+        const detectedEl = $('#detected');
+        const heroBtn = $('#hero-download');
+        $$('a[data-repo-path]').forEach((a) => {
+          const rel = a.dataset.repoPath;
+          a.href = REPO ? (rel ? `${REPO}/${rel}` : REPO) : '#';
+        });
+        $$('a[data-asset]').forEach((a) => {
+          a.href = BASE ? BASE + a.dataset.asset : '#';
+        });
+
+        function detect() {
+          const ua = navigator.userAgent || '';
+          const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+          if (/Android/i.test(ua)) return { platform: 'android', distro: '', label: 'Android' };
+          if (/iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(platform) && /Mobile/i.test(ua))) return { platform: 'web', distro: '', label: 'iOS — use the static PWA' };
+          if (/Windows/i.test(ua) || /Win/i.test(platform)) return { platform: 'windows', distro: '', label: 'Windows' };
+          if (/Mac/i.test(ua) || /Mac/i.test(platform)) return { platform: 'web', distro: '', label: 'macOS — use the static PWA' };
+          if (/Linux/i.test(ua) || /Linux|X11/i.test(platform) || /CrOS/i.test(ua)) {
+            let distro = '';
+            if (/Ubuntu/i.test(ua)) distro = 'Ubuntu';
+            else if (/Debian/i.test(ua)) distro = 'Debian';
+            else if (/Fedora/i.test(ua)) distro = 'Fedora';
+            else if (/Red Hat|RHEL|CentOS|Rocky|Alma/i.test(ua)) distro = 'RHEL';
+            else if (/SUSE/i.test(ua)) distro = 'openSUSE';
+            else if (/Arch|Omarchy|Manjaro|Endeavour/i.test(ua)) distro = 'Arch/Omarchy';
+            return { platform: 'linux', distro, label: distro ? `${distro} Linux` : 'Linux' };
+          }
+          return { platform: '', distro: '', label: '' };
+        }
+
+        function setPlatform(platform, opts = {}) {
+          if (!platform) return;
+          state.platform = platform;
+          if (platform === 'linux') {
+            if (opts.pkg) state.pkg = opts.pkg;
+            else if (!PKGS[state.pkg] || PKGS[state.pkg].platform !== 'linux') state.pkg = 'deb';
+          } else {
+            state.pkg = PLATFORM_PKG[platform];
+          }
+          updateUI();
+        }
+
+        function setPkg(pkg) {
+          if (!PKGS[pkg]) return;
+          state.pkg = pkg;
+          updateUI();
+        }
+
+        function updateUI() {
+          $$('.platform-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.platform === state.platform)));
+          $$('.platform-panel').forEach((p) => { p.classList.toggle('is-active', p.dataset.panel === state.platform); });
+          $$('.pkg-option').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pkg === state.pkg)));
+          $$('.pkg-rec').forEach((b) => { b.hidden = b.dataset.rec !== state.pkg; });
+          const pkg = PKGS[state.pkg];
+          if (pkg) {
+            const linkId = state.platform === 'linux' ? '#dl-linux' : `#dl-${state.platform}`;
+            const link = $(linkId);
+            if (link) { link.href = BASE + pkg.file; link.textContent = pkg.label; }
+            if (state.platform === 'linux') {
+              $('#cmd-linux').textContent = pkg.cmd;
+              $('#dl-linux').href = BASE + pkg.file;
+              $('#dl-linux').textContent = pkg.label;
+            }
+            if (state.platform === 'windows') { $('#cmd-windows').textContent = pkg.cmd; $('#dl-windows').href = BASE + pkg.file; }
+            if (state.platform === 'android') { $('#cmd-android').textContent = pkg.cmd; $('#dl-android').href = BASE + pkg.file; }
+            if (state.platform === 'web') { $('#cmd-web').textContent = pkg.cmd; $('#dl-web').href = BASE + pkg.file; }
+          }
+          // Hero button: direct download when a concrete package is chosen.
+          if (state.platform && PKGS[state.pkg]) {
+            if (state.platform === 'web' && !state.detected) {
+              heroBtn.href = '#install';
+              heroBtn.textContent = 'Choose your download';
+            } else {
+              heroBtn.href = BASE + PKGS[state.pkg].file;
+              const suffixByPkg = {
+                deb: det.distro ? `.deb for ${det.distro}` : '.deb package',
+                'rpm-fedora': '.rpm for Fedora/RHEL',
+                'rpm-suse': '.rpm for openSUSE',
+                arch: 'Arch package',
+                'linux-tar': 'Linux tarball',
+                windows: 'Windows zip',
+                android: 'Android APK',
+                web: 'static PWA',
+              };
+              heroBtn.textContent = `Download ${suffixByPkg[state.pkg] || 'Gutter'}`;
+            }
+          }
+        }
+
+        // Platform tab clicks and package option clicks.
+        $$('.platform-tabs button').forEach((b) => b.addEventListener('click', () => setPlatform(b.dataset.platform, { keepPkg: true })));
+        $$('.pkg-option').forEach((b) => b.addEventListener('click', () => setPkg(b.dataset.pkg)));
+
+        // Copy buttons.
+        $$('.copy-btn').forEach((b) => b.addEventListener('click', async () => {
+          const code = $('#' + b.dataset.copy);
+          if (!code) return;
+          const text = code.textContent;
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              try { await navigator.clipboard.writeText(text); copied = true; } catch { /* fall back below */ }
+            }
+            if (!copied) {
+              const ta = document.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              copied = document.execCommand('copy');
+              ta.remove();
+            }
+          } catch { copied = false; }
+          if (copied) {
+            const old = b.textContent; b.textContent = 'Copied'; b.setAttribute('aria-live', 'polite');
+            setTimeout(() => { b.textContent = old; b.removeAttribute('aria-live'); }, 1600);
+          } else {
+            const range = document.createRange(); range.selectNodeContents(code);
+            const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            b.textContent = 'Selected — press Ctrl+C';
+          }
+        }));
+
+        // Detect the visitor's platform and recommend the matching package.
+        const det = detect();
+        // `det` is captured by updateUI for the hero label; make it module-visible.
+        if (det.platform) {
+          state.detected = true;
+          detectedEl.textContent = `Detected: ${det.label}`;
+          const distroKey = det.distro.toLowerCase().includes('arch') ? 'arch' : det.distro.toLowerCase();
+          if (det.platform === 'linux') {
+            if (DISTRO_PKG[distroKey]) {
+              setPlatform('linux', { pkg: DISTRO_PKG[distroKey] });
+              $('#linux-hint').textContent = `Detected ${det.label}. Recommended package for your distribution; other Linux packages are below. Needs Node.js 20+ and Chrome or Chromium.`;
+            } else {
+              setPlatform('linux', { pkg: 'deb' });
+              $('#linux-hint').textContent = 'Linux detected: choose your distribution package below. Every package needs Node.js 20+ and Chrome or Chromium.';
+              heroBtn.href = '#install';
+              heroBtn.textContent = 'Choose your Linux package';
+            }
+          } else {
+            setPlatform(det.platform);
+          }
+        } else {
+          detectedEl.textContent = 'Choose your platform';
+          updateUI();
+        }
+
+        function formatSize(n) {
+          if (!Number.isFinite(n)) return '';
+          if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+          return Math.round(n / 1024) + ' KB';
+        }
+        function renderCounts(data) {
+          const assets = Array.isArray(data.assets) ? data.assets : [];
+          let all = 0, installers = 0;
+          for (const a of assets) {
+            const n = Number(a.downloads || 0);
+            all += n;
+            if (a.kind ? a.kind === 'installer' : !/^(SHA256SUMS|RELEASE-NOTES\.md)$/.test(a.name)) installers += n;
+            $$(`[data-download-count="${CSS.escape(a.name)}"]`).forEach((el) => { el.textContent = n.toLocaleString(); });
+            $$(`[data-size="${CSS.escape(a.name)}"]`).forEach((el) => { el.textContent = formatSize(a.size); });
+          }
+          $$('[data-total="all"]').forEach((el) => { el.textContent = all.toLocaleString(); });
+          $$('[data-total="installers"]').forEach((el) => { el.textContent = installers.toLocaleString(); });
+          const when = data.generated_at ? new Date(data.generated_at) : null;
+          const status = $('#counts-status');
+          if (status) {
+            status.textContent = when && !isNaN(when)
+              ? `Snapshot ${when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`
+              : 'Counts from GitHub release metadata';
+          }
+        }
+        fetch('downloads.json', { cache: 'no-store' })
+          .then((r) => { if (!r.ok) throw new Error('no snapshot'); return r.json(); })
+          .then(renderCounts)
+          .catch(() => {
+            const status = $('#counts-status');
+            if (status) status.textContent = 'Counts are refreshing; see the GitHub Release for live numbers.';
+          });
+      })();
+    </script>
+  </body>
+</html>

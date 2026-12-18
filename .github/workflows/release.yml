@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Chrome for the public test suite
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Build
+        run: npm run build
+
+      - name: Public tests
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm test
+
+      - name: Build signed Android APK (or documented unsigned fallback)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          # Locate JDK 17 and the Android SDK on the hosted runner, install
+          # platform 35/build-tools if the image does not already carry them.
+          if [ -z "${ANDROID_HOME:-}" ] && [ -d /usr/local/lib/android/sdk ]; then
+            export ANDROID_HOME=/usr/local/lib/android/sdk
+          fi
+          if [ -z "${GUTTER_ANDROID_JDK:-}" ]; then
+            for d in "${JAVA_HOME_17_X64:-}" "${JAVA_HOME:-}" /usr/lib/jvm/java-17-openjdk-amd64 /usr/lib/jvm/temurin-17-jdk-amd64 /usr/lib/jvm/java-17-openjdk; do
+              if [ -n "$d" ] && [ -x "$d/bin/javac" ]; then export GUTTER_ANDROID_JDK="$d"; break; fi
+            done
+          fi
+          if [ -z "${GUTTER_ANDROID_JDK:-}" ]; then
+            JAVAC="$(command -v javac || true)"
+            [ -n "$JAVAC" ] && export GUTTER_ANDROID_JDK="$(dirname "$(dirname "$(readlink -f "$JAVAC")")")"
+          fi
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -n "$SDK" ]; then
+            MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+            if [ -x "$MANAGER" ] && { [ ! -f "$SDK/platforms/android-35/android.jar" ] || ! find "$SDK/build-tools" -name aapt2 2>/dev/null | grep -q .; }; then
+              yes | "$MANAGER" --licenses >/dev/null 2>&1 || true
+              "$MANAGER" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+            fi
+          fi
+          echo "ANDROID_HOME=${ANDROID_HOME:-} GUTTER_ANDROID_JDK=${GUTTER_ANDROID_JDK:-}"
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
+            KEYSTORE="$RUNNER_TEMP/gutter-release.p12"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            export GUTTER_ANDROID_KEYSTORE="$KEYSTORE"
+            export GUTTER_ANDROID_KEYPASS="$ANDROID_KEYSTORE_PASSWORD"
+            export GUTTER_ANDROID_ALIAS="${ANDROID_KEY_ALIAS:-gutter}"
+          else
+            # Documented fallback when repository signing secrets are absent:
+            # build the same APK with a temporary CI-only key. Such an APK is
+            # not an upgrade-compatible release build; see RELEASE-NOTES.md.
+            KEYSTORE="$RUNNER_TEMP/gutter-ci-fallback.p12"
+            PASS="$(openssl rand -hex 24)"
+            export GUTTER_ANDROID_KEYSTORE="$KEYSTORE"
+            export GUTTER_ANDROID_KEYPASS="$PASS"
+            export GUTTER_ANDROID_ALIAS=gutter
+            echo "::warning::Signing secrets absent; building Android APK with a temporary CI-only key."
+          fi
+          ./android/build-apk.sh
+
+      - name: Install Linux packaging verification tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zstd rpm libarchive-tools
+
+      - name: Package release archives and checksums
+        run: ./scripts/package-release.sh release-assets
+
+      - name: Verify Linux packages (metadata, extraction, packaged launcher)
+        run: node scripts/verify-linux-packages.mjs release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          body_path: docs/release-notes-v0.1.0.md

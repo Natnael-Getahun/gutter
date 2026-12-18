@@ -1,0 +1,118 @@
+{
+  "collected": "2026-12-18",
+  "note": "Test corpus for the public suite. Gutenberg EPUBs are public domain in the United States and redistributed under the Project Gutenberg License terms recorded per entry; the synthetic-*.epub files are original Gutter test fixtures under the MIT licence. All books are test-only and never included in dist/. Each entry records source URL and licence; see README.md and SHA256SUMS.",
+  "files": [
+    {
+      "name": "alice.epub",
+      "sha256": "8920c32185106b53e7a87c101b7908193ce1ad00048ee77e0aa60f2fa2dbf4ae",
+      "bytes": 189251,
+      "accessed": "2026-12-17",
+      "title": "Alice's Adventures in Wonderland",
+      "source": "Project Gutenberg eBook 11 (EPUB3 images)",
+      "url": "https://www.gutenberg.org/ebooks/11.epub3.images",
+      "final_url": "https://www.gutenberg.org/cache/epub/11/pg11-images-3.epub",
+      "licence": "Public domain in the United States; Project Gutenberg License terms for redistribution",
+      "features": "EPUB3, 16 XHTML, nav, images, verse, CSS"
+    },
+    {
+      "name": "yellow.epub",
+      "sha256": "8583beb8b65f32a4d1147a2ef2dc189507e9e4360be6f90616f98518b2a18148",
+      "bytes": 228881,
+      "accessed": "2026-12-17",
+      "title": "The Yellow Wallpaper",
+      "source": "Project Gutenberg eBook 1952 (EPUB3 images)",
+      "url": "https://www.gutenberg.org/ebooks/1952.epub3.images",
+      "final_url": "https://www.gutenberg.org/cache/epub/1952/pg1952-images-3.epub",
+      "licence": "Public domain in the United States; Project Gutenberg License terms for redistribution",
+      "features": "EPUB3, short fiction, 4 XHTML, images, CSS"
+    },
+    {
+      "name": "flatland.epub",
+      "sha256": "b384dc18e46b88507d2229109e841c5d87c8e7e1d579430692446af58e344e10",
+      "bytes": 301854,
+      "accessed": "2026-12-17",
+      "title": "Flatland: A Romance of Many Dimensions",
+      "source": "Project Gutenberg eBook 201 (images EPUB)",
+      "url": "https://www.gutenberg.org/cache/epub/201/pg201-images.epub",
+      "final_url": "https://www.gutenberg.org/cache/epub/201/pg201-images.epub",
+      "licence": "Public domain in the United States; Project Gutenberg License terms for redistribution",
+      "features": "EPUB2, NCX, 13 PNG geometry figures, tables/figures, CSS"
+    },
+    {
+      "name": "sherlock.epub",
+      "sha256": "1fdda8199d16c4408ceed245cf754c1813a00e2484c0f308cecd754e1e57c244",
+      "bytes": 379503,
+      "accessed": "2026-12-17",
+      "title": "The Adventures of Sherlock Holmes",
+      "source": "Project Gutenberg eBook 1661 (EPUB3 images)",
+      "url": "https://www.gutenberg.org/ebooks/1661.epub3.images",
+      "final_url": "https://www.gutenberg.org/cache/epub/1661/pg1661-images-3.epub",
+      "licence": "Public domain in the United States; Project Gutenberg License terms for redistribution",
+      "features": "EPUB3, 12 stories, 16 XHTML, nav/NCX, images"
+    },
+    {
+      "name": "republic.epub",
+      "sha256": "8c8bf2ed9bff65aaf226bf5db3879eb378a26e72489bd28666abc01c02f2a0c2",
+      "bytes": 619155,
+      "accessed": "2026-12-17",
+      "title": "The Republic",
+      "source": "Project Gutenberg eBook 1497 (EPUB3 images)",
+      "url": "https://www.gutenberg.org/ebooks/1497.epub3.images",
+      "final_url": "https://www.gutenberg.org/cache/epub/1497/pg1497-images-3.epub",
+      "licence": "Public domain in the United States; Project Gutenberg License terms for redistribution",
+      "features": "EPUB3, 18 XHTML, long chapters, footnotes/notes, nav/NCX"
+    },
+    {
+      "name": "moby.epub",
+      "sha256": "3ed3abe693b2a59acfbf49e01043f79b508a3c344cf2667b9586bb17e9af943c",
+      "bytes": 699716,
+      "accessed": "2026-12-17",
+      "title": "Moby Dick; Or, The Whale",
+      "source": "Project Gutenberg eBook 2701 (EPUB3 images)",
+      "url": "https://www.gutenberg.org/ebooks/2701.epub3.images",
+      "final_url": "https://www.gutenberg.org/cache/epub/2701/pg2701-images-3.epub",
+      "licence": "Public domain in the United States; Project Gutenberg License terms for redistribution",
+      "features": "EPUB3, 135 chapters, 14 XHTML, long book performance/reading, nav/NCX"
+    },
+    {
+      "name": "synthetic-mathml.epub",
+      "sha256": "f446a641171cc58a83bf20902c867f0bfa410966f4554441964d02e8537386b8",
+      "bytes": 1736,
+      "accessed": "2026-12-18",
+      "title": "Synthetic Mathematics Chapter",
+      "source": "Gutter synthetic test fixture",
+      "url": "",
+      "final_url": "",
+      "licence": "Original Gutter test fixture, MIT licence",
+      "features": "EPUB3, MathML, original synthetic fixture"
+    },
+    {
+      "name": "synthetic-fixed-layout.epub",
+      "sha256": "9b0531692143649e1894794ef1ca019f6f3f5475d9d9c49461ed5fbe904ae212",
+      "bytes": 1676,
+      "accessed": "2026-12-18",
+      "title": "Synthetic Fixed Layout Test",
+      "source": "Gutter synthetic test fixture",
+      "url": "",
+      "final_url": "",
+      "licence": "Original Gutter test fixture, MIT licence",
+      "features": "EPUB3, rendition:layout pre-paginated, original synthetic fixture"
+    },
+    {
+      "name": "synthetic-untrusted.epub",
+      "sha256": "e295d8f89731cd557afd1cd37befda8e396f056f80441bc53db442b1cf44e4e1",
+      "bytes": 1809,
+      "accessed": "2026-12-18",
+      "title": "Synthetic Untrusted Content Test",
+      "source": "Gutter synthetic test fixture",
+      "url": "",
+      "final_url": "",
+      "licence": "Original Gutter test fixture, MIT licence",
+      "features": "EPUB3, script/iframe/remote content, original synthetic fixture"
+    }
+  ],
+  "licences": {
+    "project_gutenberg": "Public domain in the United States; Project Gutenberg License terms apply to redistribution (https://www.gutenberg.org/policy/license.html).",
+    "synthetic": "Original Gutter test fixtures, MIT licence."
+  }
+}

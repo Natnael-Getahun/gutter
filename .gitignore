@@ -1,0 +1,9 @@
+node_modules/
+dist/
+android/Gutter.apk
+android/.build/
+chrome-profiles/
+.cache/
+__pycache__/
+*.log
+/tmp/

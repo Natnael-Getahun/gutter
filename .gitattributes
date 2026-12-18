@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.epub binary
+*.p12 binary
+*.apk binary
+*.ps1 text eol=crlf
+*.cmd text eol=crlf

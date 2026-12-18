@@ -1,0 +1,82 @@
+/* Gutter icon tokens + shared inline-SVG icon component styles.
+ * One 24×24 grid, 2px stroke, round caps/joins, currentColor; sizes align to
+ * the type/spacing rhythm (16 / 18 / 20 / 24px).
+ */
+
+:root {
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+  --icon-xl: 24px;
+}
+
+.g-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 0;
+  color: inherit;
+  pointer-events: none;
+}
+
+.g-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: currentColor;
+  stroke: currentColor;
+}
+
+.g-icon--sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.g-icon--md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.g-icon--lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+.g-icon--xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+
+/* Compact icon-only controls: universally read glyphs only (close, overflow,
+   chevrons), always carrying aria-label + title. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 0;
+}
+.icon-button:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.icon-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (max-width: 720px) {
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+}

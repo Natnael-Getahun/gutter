@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Gutter
+GenericName=EPUB Reader
+Comment=Read local EPUB books with anchored margin notes and a quiet shelf
+Exec=gutter
+TryExec=gutter
+Icon=gutter
+Terminal=false
+StartupNotify=true
+StartupWMClass=Gutter
+Categories=Office;Viewer;
+Keywords=epub;ebook;books;reader;library;notes;highlight;
+MimeType=application/epub+zip;

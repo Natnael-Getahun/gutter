@@ -1,0 +1,16 @@
+{
+  "name": "gutter",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Gutter: a local, offline-first EPUB shelf. No store, no telemetry, no DRM removal.",
+  "type": "module",
+  "scripts": {
+    "build": "node app/shell/build.mjs",
+    "serve": "node app/shell/serve.mjs",
+    "test": "node tests/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

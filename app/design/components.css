@@ -1,0 +1,118 @@
+/* Gutter shared components: control, field, card, chip and disclosure
+ * grammar consumed by shell, supporting screens and reader chrome.
+ */
+
+/* Controls: pill/rect button voice, never underlined text-link stand-ins. */
+button {
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+/* Fields */
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not(.visually-hidden),
+  select,
+  textarea
+) {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  min-height: var(--control-h);
+  font-size: var(--text-base);
+  line-height: 1.35;
+}
+
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not(.visually-hidden),
+  select,
+  textarea
+):where(:focus, :focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-color: var(--accent);
+}
+
+/* Labelled disclosure used for optional detail under state lines. */
+.ui-disclosure {
+  margin: 10px 0 0;
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  overflow: hidden;
+}
+.ui-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-h);
+  padding: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 560;
+  line-height: 1.3;
+}
+.ui-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.ui-disclosure > summary::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform var(--dur-1) var(--ease);
+}
+.ui-disclosure[open] > summary::after {
+  transform: rotate(-135deg);
+}
+.ui-disclosure > summary:hover {
+  background: var(--surface-hover);
+}
+.ui-disclosure > summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+.ui-disclosure > :not(summary) {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+.ui-disclosure > :nth-child(2) {
+  margin-top: 2px;
+}
+.ui-disclosure > :last-child {
+  margin-bottom: 12px;
+}
+.ui-disclosure p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.ui-disclosure p:last-child {
+  margin-bottom: 0;
+}
+
+.ui-truth {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+@media (max-width: 720px) {
+  .ui-disclosure > summary {
+    min-height: var(--control-h-lg);
+  }
+}

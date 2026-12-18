@@ -1,0 +1,1967 @@
+/* Literata is the bundled OFL book serif (see fonts/OFL.txt).  font-display:
+ * block keeps the fallback face from painting first; the page is measured only
+ * after the faces it needs are ready. */
+@font-face {
+  font-family: 'Literata';
+  src: url('/app/read/fonts/Literata%5Bopsz%2Cwght%5D.ttf') format('truetype');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Literata';
+  src: url('/app/read/fonts/Literata-Italic%5Bopsz%2Cwght%5D.ttf') format('truetype');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: block;
+}
+
+/* The reading page.  The shell owns the shelf; this sheet owns the page
+ * plane: a rendered publisher chapter inside a quiet measure, four palettes,
+ * paginated and continuous flow, the folio controls, and transient surfaces
+ * that stay out of the text column.  Colours come from the palette <style>
+ * injected by theme-boot.js. */
+
+body.g-reading {
+  overflow: hidden;
+}
+
+body.g-reading .masthead,
+body.g-reading .skip {
+  display: none !important;
+}
+
+body.g-reading main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+#reader.g-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  font-size: 19px;
+  --g-measure: 66;
+  --inner: 6vw;
+  --top: 7.6vw;
+  --outer: 10.5vw;
+  --bottom: 12.6vw;
+  --m: min(calc(var(--g-measure) * 0.5152em), calc(100vw - var(--inner) - var(--outer)));
+}
+
+#reader.g-reader[data-margins='narrow'] {
+  --inner: 4vw;
+  --outer: 6.5vw;
+  --top: 6.2vh;
+  --bottom: 11.5vh;
+}
+
+#reader.g-reader[data-margins='wide'] {
+  --inner: 9vw;
+  --outer: 15.5vw;
+  --top: 9.5vh;
+  --bottom: 15vh;
+}
+
+#reader.g-reader[data-margins='balanced'] {
+  --inner: 6vw;
+  --outer: 10.5vw;
+  --top: 7.6vw;
+  --bottom: 12.6vw;
+}
+
+/* ---------------------------------------------------------------- contents */
+
+.g-contents-view {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--paper);
+}
+
+.g-contents-column {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 9vh 1.75rem 8vh;
+}
+
+.g-contents-kicker {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.g-contents-title {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.g-contents-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.g-toc-error {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.g-toc-error[hidden] {
+  display: none !important;
+}
+
+.g-toc-error-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.g-toc-error-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.g-toc-error {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.g-toc-error[hidden] {
+  display: none !important;
+}
+
+.g-toc-error-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.g-toc-error-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.g-toc,
+.g-toc-children,
+.g-toc-group-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.g-toc {
+  margin: 32px 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.g-toc-item {
+  border-bottom: 1px solid var(--rule);
+}
+
+.g-toc-children {
+  margin-left: 1.05rem;
+  border-left: 1px solid var(--rule);
+}
+
+.g-toc-children .g-toc-item {
+  border-bottom: 0;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+
+.g-toc-children .g-toc-item:first-child {
+  border-top: 0;
+}
+
+.g-toc button,
+.g-toc-group button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px 6px 12px calc(6px + var(--toc-depth, 0px));
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.02rem;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.g-toc-item[data-depth='1'] > button {
+  font-size: 0.97rem;
+  padding-left: 18px;
+}
+.g-toc-item[data-depth='2'] > button {
+  font-size: 0.93rem;
+  padding-left: 30px;
+}
+.g-toc-item[data-depth='3'] > button {
+  font-size: 0.9rem;
+  padding-left: 42px;
+}
+
+.g-toc button:hover,
+.g-toc-group button:hover {
+  color: var(--accent);
+}
+
+.g-toc button:focus-visible,
+.g-toc-group button:focus-visible {
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-toc button[aria-current='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.g-toc-hidden {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.g-toc-groups:empty {
+  display: none;
+}
+
+.g-toc-group {
+  margin-top: 28px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+
+.g-toc-group-title {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.g-toc-group-list li {
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+
+.g-toc-group-list button {
+  font-size: 0.95rem;
+  padding: 10px 6px;
+}
+
+.g-refusal-box {
+  margin: 32px 0 0;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 16px;
+  background: var(--card);
+}
+
+.g-refusal-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.g-refusal-box p {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.g-refusal-box p:last-child {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------- page */
+
+.g-page-view {
+  position: absolute;
+  inset: 0;
+}
+
+.g-page-view[hidden],
+.g-contents-view[hidden],
+.g-folio[hidden],
+.g-refusal-box[hidden] {
+  display: none !important;
+}
+
+.g-surface {
+  position: relative;
+  height: 100%;
+  width: calc(var(--m) + var(--inner) + var(--outer));
+  max-width: 100vw;
+  margin: 0 auto;
+  background: var(--paper);
+}
+
+.g-clip {
+  position: absolute;
+  left: var(--inner);
+  right: var(--outer);
+  top: var(--top);
+  bottom: var(--bottom);
+  overflow: hidden;
+}
+
+.g-strip {
+  position: relative;
+  height: 100%;
+  transform: translateX(0);
+  will-change: transform;
+}
+
+.g-text {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', 'Noto Serif CJK SC', 'Noto Serif CJK JP', 'Noto Serif CJK KR', 'Noto Serif CJK TC', 'Noto Naskh Arabic', 'Noto Sans Hebrew', 'Noto Serif Devanagari', 'Noto Sans Ethiopic', serif;
+  font-size: 19px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: manual;
+  overflow-wrap: normal;
+  word-break: normal;
+  column-width: var(--m);
+  column-gap: 0;
+  column-fill: auto;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+}
+
+/* Base book-content grammar, at zero specificity so every publisher rule
+ * wins.  Publisher CSS is scoped to .g-book-body and appended after this. */
+:where(.g-book-body) {
+  margin: 0;
+  padding: 0;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', 'Noto Serif CJK SC', 'Noto Serif CJK JP', 'Noto Serif CJK KR', 'Noto Serif CJK TC', 'Noto Naskh Arabic', 'Noto Sans Hebrew', 'Noto Serif Devanagari', 'Noto Sans Ethiopic', serif;
+  overflow-wrap: break-word;
+}
+
+:where(.g-book-body) :where(p) {
+  margin: 0 0 0.7em;
+}
+
+:where(.g-book-body) :where(h1, h2, h3, h4, h5, h6) {
+  margin: 1.1em 0 0.5em;
+  line-height: 1.25;
+  text-align: left;
+}
+
+:where(.g-book-body) :where(ul, ol) {
+  margin: 0.8em 0;
+  padding-left: 2em;
+}
+
+:where(.g-book-body) :where(blockquote) {
+  margin: 1em 1.4em;
+}
+
+:where(.g-book-body) :where(figure) {
+  margin: 1.1em 0;
+}
+
+:where(.g-book-body) :where(figcaption) {
+  font-size: 0.86em;
+  margin-top: 0.4em;
+}
+
+:where(.g-book-body) :where(img, svg, math, canvas) {
+  max-width: 100%;
+}
+
+:where(.g-book-body) :where(img, svg) {
+  height: auto;
+}
+
+:where(.g-book-body) :where(table) {
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+:where(.g-book-body) :where(a[data-gutter-href]) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  cursor: pointer;
+}
+
+:where(.g-book-body) :where(a[data-gutter-href]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:where(.g-book-body) :where(a[data-gutter-inert], a[data-gutter-external]) {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.g-table-scroll,
+.g-pre-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.8em 0;
+}
+
+.g-table-scroll:focus-visible,
+.g-pre-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-book-body :where(svg) {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.g-target-flash {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.g-text ::selection {
+  background: var(--selection);
+  color: inherit;
+}
+
+/* Search highlight overlay inside the strip (moves with pages/text). */
+.g-search-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.g-search-hit {
+  position: absolute;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.g-search-hit.is-active {
+  background: color-mix(in srgb, var(--accent) 52%, transparent);
+  outline: 1px solid var(--accent);
+}
+
+/* --------------------------------------------------------------- continuous */
+
+.g-reader[data-mode='scrolled'] .g-clip {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.g-reader[data-mode='scrolled'] .g-strip {
+  height: auto;
+  transform: none !important;
+  will-change: auto;
+}
+
+.g-reader[data-mode='scrolled'] .g-text {
+  height: auto;
+  column-width: auto;
+  column-gap: normal;
+  column-fill: balance;
+}
+
+.g-reader[data-mode='paginated'] .g-surface,
+.g-reader[data-mode='paginated'] .g-clip {
+  touch-action: pan-y;
+}
+
+/* The quiet end-of-chapter line in scrolled flow. */
+.g-chapter-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 4px 0 0;
+  padding: 1px 0 4px;
+  color: var(--muted);
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  text-align: left;
+}
+
+.g-chapter-end[hidden] {
+  display: none !important;
+}
+
+.g-chapter-end-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.g-chapter-end-next {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 0.15rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g-chapter-end-next:hover {
+  color: var(--accent);
+}
+.g-chapter-end-next:focus-visible {
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------- progress */
+
+.g-progress {
+  position: absolute;
+  left: var(--inner);
+  right: var(--outer);
+  bottom: 0;
+  height: 1px;
+  z-index: 3;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  pointer-events: none;
+}
+
+.g-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+  transition: width 140ms linear;
+}
+
+/* ------------------------------------------------------------------- folio */
+
+.g-folio {
+  position: absolute;
+  z-index: 5;
+  left: var(--inner);
+  right: var(--outer);
+  bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.g-folio > * {
+  pointer-events: auto;
+}
+
+.g-folio-btn,
+.g-appearance,
+.g-readout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 4px 7px;
+  min-height: 30px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  cursor: pointer;
+  opacity: 0.86;
+}
+
+.g-folio-btn:hover,
+.g-appearance:hover,
+.g-readout:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.g-folio-btn:focus-visible,
+.g-appearance:focus-visible,
+.g-readout:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--ink);
+  opacity: 1;
+}
+
+.g-readout {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.g-readout-chapter {
+  display: inline-block;
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: italic;
+  vertical-align: bottom;
+}
+
+.g-readout-pct,
+.g-readout-page {
+  white-space: nowrap;
+}
+
+.g-readout-sep {
+  white-space: pre;
+  color: var(--muted);
+}
+
+.g-readout-busy {
+  display: inline-block;
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.g-readout-busy[hidden] {
+  display: none !important;
+}
+
+.g-readout.is-busy .g-readout-chapter,
+.g-readout.is-busy .g-readout-sep1 {
+  display: none !important;
+}
+
+.g-bookmark-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.g-history-back[hidden],
+.g-history-forward[hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ chrome */
+
+.g-back {
+  position: absolute;
+  z-index: 4;
+  top: 24px;
+  right: 24px;
+  margin: 0;
+  padding: 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.g-back:hover {
+  color: var(--ink);
+}
+.g-back:focus-visible {
+  color: var(--ink);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-contents-view .g-back {
+  position: static;
+  display: inline-block;
+  margin: 0 0 24px -8px;
+}
+
+.g-appearance {
+  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+}
+
+/* ------------------------------------------------------------------- panel */
+
+.g-panel {
+  position: fixed;
+  z-index: 7;
+  right: 16px;
+  top: 64px;
+  bottom: auto;
+  width: 20rem;
+  max-height: calc(100vh - 128px);
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.g-panel[hidden] {
+  display: none !important;
+}
+
+.g-panel-own {
+  display: block;
+}
+
+.g-pref-busy,
+.g-pref-notice {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.g-pref-notice {
+  border-color: var(--danger);
+}
+
+.g-pref-busy[hidden],
+.g-pref-notice[hidden] {
+  display: none !important;
+}
+
+.g-pref-section {
+  padding: 0 0 14px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.g-pref-section:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.g-pref-heading {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.g-pref-label {
+  margin: 10px 0 4px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.g-pref-help {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.g-pref-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.g-pref-choice,
+.g-theme,
+.g-action {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 6px 9px;
+  min-height: 34px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.g-pref-wide {
+  flex-basis: 100%;
+}
+
+.g-pref-choice:hover,
+.g-theme:hover,
+.g-action:hover {
+  border-color: var(--accent);
+}
+
+.g-pref-choice[aria-pressed='true'],
+.g-theme[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.g-pref-choice:focus-visible,
+.g-theme:focus-visible,
+.g-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.g-pref-range-label {
+  display: block;
+  margin: 8px 0 2px;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.g-pref-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.g-pref-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.g-pref-value {
+  flex: 0 0 auto;
+  min-width: 5.5em;
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-pref-footer-row {
+  margin-top: 10px;
+}
+
+/* -------------------------------------------------------------- footnote */
+
+.g-footnote-popup {
+  position: fixed;
+  z-index: 8;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: auto;
+  max-height: min(60vh, calc(100vh - 32px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.g-footnote-popup[hidden] {
+  display: none !important;
+}
+
+.g-footnote-content {
+  margin: 0 0 2px;
+}
+
+.g-footnote-content a[data-gutter-href] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  cursor: pointer;
+}
+
+.g-footnote-content a[data-gutter-href]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-footnote-content a[data-gutter-inert],
+.g-footnote-content a[data-gutter-external] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.g-footnote-content p {
+  margin: 0 0 0.6em;
+}
+
+.g-footnote-content p:last-child {
+  margin-bottom: 0;
+}
+
+.g-footnote-content img,
+.g-footnote-content svg,
+.g-footnote-content table {
+  max-width: 100%;
+}
+
+.g-footnote-content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.g-footnote-return {
+  position: sticky;
+  top: -14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin: -2px 0 10px;
+  padding: 4px 10px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.g-footnote-return:hover {
+  border-color: var(--accent);
+}
+
+.g-footnote-return:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ search */
+
+.g-search-panel {
+  position: fixed;
+  z-index: 9;
+  right: 16px;
+  top: 64px;
+  width: min(23rem, calc(100vw - 32px));
+  max-height: calc(100vh - 144px);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.g-search-panel[hidden] {
+  display: none !important;
+}
+
+.g-search-head,
+.g-bookmarks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.g-search-title,
+.g-bookmarks-title,
+.g-pop-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.g-search-close,
+.g-search-toggle,
+.g-bookmarks-close,
+.g-pop-close {
+  margin: 0;
+  padding: 4px 8px;
+  min-height: 30px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.g-search-close:hover,
+.g-search-toggle:hover,
+.g-bookmarks-close:hover,
+.g-pop-close:hover {
+  color: var(--ink);
+}
+
+.g-search-close:focus-visible,
+.g-search-toggle:focus-visible,
+.g-bookmarks-close:focus-visible,
+.g-pop-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-search-toggle {
+  border: 1px solid var(--rule);
+  color: var(--accent);
+  margin-left: auto;
+}
+
+.g-search-toggle[hidden] {
+  display: none !important;
+}
+
+.g-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.g-search-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.g-search-scope-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.g-search-scope {
+  flex: 1 1 auto;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.g-search-scope[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.g-search-scope:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-search-count {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.g-search-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.g-search-navbtn {
+  min-width: 44px;
+  min-height: 30px;
+  margin: 0;
+  padding: 2px 8px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.g-search-navbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.g-search-navbtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-search-nav {
+  min-width: 4.5em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.g-search-panel.is-collapsed .g-search-input,
+.g-search-panel.is-collapsed .g-search-scope-row,
+.g-search-panel.is-collapsed .g-search-count,
+.g-search-panel.is-collapsed .g-search-results {
+  display: none !important;
+}
+
+.g-search-panel.is-collapsed .g-search-nav-row {
+  margin-bottom: 0;
+}
+
+.g-search-chapter {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.g-search-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.g-search-result {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 4px;
+  padding: 8px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.g-search-result:hover {
+  border-color: var(--accent);
+}
+
+.g-search-result.is-active {
+  background: var(--paper);
+  border-color: var(--accent);
+}
+
+.g-search-result:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.g-search-snippet {
+  display: block;
+}
+
+.g-search-result-chapter {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.g-search-match {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.g-search-empty,
+.g-search-error {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.g-search-error {
+  color: var(--danger);
+  font-style: normal;
+}
+
+/* ---------------------------------------------------------------- progress */
+
+.g-progress-popover {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  width: min(28rem, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.g-progress-popover[hidden],
+.g-bookmarks-sheet[hidden] {
+  display: none !important;
+}
+
+.g-pop-current {
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-style: italic;
+}
+
+.g-pop-segments {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 8px;
+  min-height: 26px;
+  overflow-x: auto;
+}
+
+.g-pop-segment {
+  flex: 1 1 auto;
+  min-width: 14px;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.g-pop-segment.is-current {
+  background: var(--accent);
+}
+
+.g-pop-segment:hover {
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.g-pop-segment:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-pop-range {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  margin: 6px 0 10px;
+  accent-color: var(--accent);
+}
+
+.g-pop-goto-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.g-pop-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+
+.g-pop-chapter,
+.g-pop-number {
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.g-pop-chapter {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.g-pop-number {
+  width: 4.5em;
+}
+
+.g-pop-chapter:focus-visible,
+.g-pop-number:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.g-pop-go {
+  min-width: 44px;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 12px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.g-pop-go:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.g-pop-go:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------- bookmarks */
+
+.g-bookmarks-sheet {
+  position: fixed;
+  z-index: 9;
+  right: 16px;
+  top: 64px;
+  width: min(23rem, calc(100vw - 32px));
+  max-height: calc(100vh - 128px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.g-bookmarks-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -14px -16px 8px;
+  padding: 14px 16px 8px;
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+}
+
+.g-bookmarks-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.g-bookmarks-count {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.g-bookmarks-count[hidden] {
+  display: none !important;
+}
+
+.g-bookmarks-empty {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.g-bookmarks-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.g-bookmark-row {
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.g-bookmark-jump {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g-bookmark-quote {
+  display: block;
+  font-style: italic;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.g-bookmark-meta {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.g-bookmark-jump:hover .g-bookmark-quote,
+.g-bookmark-jump:focus-visible .g-bookmark-quote {
+  color: var(--accent);
+}
+
+.g-bookmark-jump:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g-bookmark-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.g-bookmark-action {
+  min-height: 30px;
+  margin: 0;
+  padding: 3px 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.g-bookmark-action:hover {
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.g-bookmark-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+
+.g-bookmark-rename-input {
+  flex: 1 1 8em;
+  min-width: 0;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.g-bookmark-rename-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.g-bookmark-problem {
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- route error */
+
+.g-route-status {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  top: 16px;
+  bottom: auto;
+  transform: translateX(-50%);
+  max-width: min(34rem, calc(100vw - 32px));
+  padding: 10px 14px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--danger);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Noto Serif', serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.g-route-status.is-busy {
+  border-color: var(--accent);
+  color: var(--muted);
+  font-style: italic;
+}
+
+.g-route-status[hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------- marginalia / notes */
+
+[data-anchor-notebook] {
+  position: fixed;
+  z-index: 65;
+  right: 16px;
+  top: 96px;
+  width: min(16rem, calc(100vw - 32px));
+  max-height: 70vh;
+  overflow: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[data-anchor-notebook][hidden] {
+  display: none !important;
+}
+
+[data-anchor-notebook] .g-panel-label {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+[data-anchor-notebook] .g-marks-empty {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+[data-anchor-notebook] [data-anchor-entry] {
+  margin: 0;
+  padding: 12px 0;
+  background: transparent;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-anchor-notebook] .g-marks-quote {
+  margin: 0;
+  color: var(--ink);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+[data-anchor-notebook] .g-marks-note,
+[data-anchor-notebook] .g-marks-doubt {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+[data-anchor-notebook] .g-marks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+[data-anchor-notebook] [data-anchor-remove] {
+  margin: 0;
+  padding: 0 4px;
+  min-height: 36px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+[data-anchor-notebook] [data-anchor-remove]:hover {
+  color: var(--ink);
+}
+
+[data-anchor-notebook] [data-anchor-remove]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+
+.g-page-heading {
+  margin: 0;
+}
+
+/* -------------------------------------------------------------------- phone */
+
+@media (max-width: 780px) {
+  #reader.g-reader,
+  #reader.g-reader[data-margins='balanced'] {
+    --inner: 6vw;
+    --top: 8vh;
+    --outer: 6vw;
+    --bottom: 16vh;
+  }
+
+  #reader.g-reader[data-margins='narrow'] {
+    --inner: 3.5vw;
+    --top: 7vh;
+    --outer: 3.5vw;
+    --bottom: 16vh;
+  }
+
+  #reader.g-reader[data-margins='wide'] {
+    --inner: 10vw;
+    --top: 10vh;
+    --outer: 10vw;
+    --bottom: 18vh;
+  }
+
+  .g-chapter-end {
+    gap: 16px;
+    margin-top: 32px;
+    padding-bottom: 48px;
+  }
+
+  .g-chapter-end-line {
+    font-size: 0.8rem;
+  }
+
+  .g-chapter-end-next {
+    min-height: 44px;
+    padding: 0 0.3rem;
+    font-size: 1rem;
+  }
+
+  .g-contents-column {
+    padding: 7vh 1.2rem 8vh;
+  }
+
+  .g-contents-title {
+    font-size: 1.4rem;
+  }
+
+  .g-toc button,
+  .g-toc-group button {
+    min-height: 44px;
+  }
+
+  .g-panel,
+  .g-search-panel,
+  .g-bookmarks-sheet,
+  .g-progress-popover,
+  .g-footnote-popup {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    max-height: 78vh;
+    overflow-y: auto;
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+  }
+
+  .g-search-panel {
+    max-height: 82vh;
+    display: flex;
+  }
+
+  .g-bookmarks-sheet {
+    bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 164px);
+  }
+
+  .g-progress-popover {
+    transform: none;
+  }
+
+  .g-route-status {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    max-width: calc(100vw - 32px);
+  }
+
+  .g-readout-busy {
+    max-width: 10em;
+  }
+
+  .g-footnote-popup {
+    max-height: 72vh;
+  }
+
+  .g-folio {
+    left: 4vw;
+    right: 4vw;
+    bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 0 2px;
+  }
+
+  .g-folio-btn,
+  .g-appearance,
+  .g-readout {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 5px;
+    font-size: 0.72rem;
+    opacity: 1;
+  }
+
+  .g-readout {
+    flex-basis: 100%;
+    order: -1;
+    justify-content: center;
+  }
+
+  .g-readout-chapter,
+  .g-readout-sep1 {
+    display: none;
+  }
+
+  .g-back {
+    top: 16px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .g-contents-view .g-back {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .g-pref-choice,
+  .g-theme,
+  .g-action,
+  .g-search-close,
+  .g-search-toggle,
+  .g-bookmarks-close,
+  .g-pop-close,
+  .g-search-scope,
+  .g-search-input,
+  .g-search-navbtn,
+  .g-search-result,
+  .g-pop-segment,
+  .g-pop-chapter,
+  .g-pop-number,
+  .g-pop-go,
+  .g-footnote-return,
+  .g-bookmark-jump,
+  .g-bookmark-action,
+  .g-bookmark-rename-input {
+    min-height: 44px;
+  }
+
+  .g-pref-range,
+  .g-pop-range {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .g-search-navbtn,
+  .g-pop-go {
+    min-width: 44px;
+  }
+
+  .g-pop-segment {
+    min-width: 44px;
+  }
+
+  [data-anchor-notebook] {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: auto;
+    max-height: 60vh;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 16px;
+  }
+
+  [data-anchor-notebook] [data-anchor-remove] {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .g-strip,
+  .g-progress-fill {
+    transition: none !important;
+  }
+}
+
+.g-toc-group-label {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 6px;
+  color: var(--ink);
+  font-size: 1.02rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

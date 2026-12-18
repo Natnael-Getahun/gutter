@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/downloads.json'
+      - 'docs/downloads-badge.svg'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Set up Chrome for the public test suite
+        id: setup-chrome
+        if: matrix.node == 22
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Build (Node 20+, standard library only)
+        run: npm run build
+
+      - name: Public tests (Node 22+ and Chrome)
+        if: matrix.node == 22
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: npm test
+
+      - name: Linux package smoke build and verification
+        if: matrix.node == 22
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zstd rpm libarchive-tools
+          node scripts/build-linux-packages.mjs /tmp/gutter-pkgs
+          node scripts/verify-linux-packages.mjs /tmp/gutter-pkgs

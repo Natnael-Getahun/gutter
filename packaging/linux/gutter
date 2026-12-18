@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Gutter desktop launcher: start the local Node server for the built dist/ and
+# open Chrome/Chromium in app mode with a dedicated profile.
+#
+# Environment overrides:
+#   GUTTER_PORT        loopback port (default 4173)
+#   CHROME_PATH        Chrome/Chromium executable
+#   GUTTER_PROFILE     browser profile directory
+#   GUTTER_DATA_DIR    directory containing app/shell/serve.mjs and dist/
+#   GUTTER_NO_BROWSER  set to 1 (or pass --server-only) to run just the server
+set -euo pipefail
+
+SELF="${BASH_SOURCE[0]}"
+if command -v readlink >/dev/null 2>&1; then
+  RESOLVED="$(readlink -f "$SELF" 2>/dev/null || true)"
+  [ -n "$RESOLVED" ] && SELF="$RESOLVED"
+fi
+SCRIPT_DIR="$(cd "$(dirname "$SELF")" && pwd)"
+ROOT=""
+for candidate in "$SCRIPT_DIR" "$SCRIPT_DIR/../.." "${GUTTER_DATA_DIR:-}" /usr/lib/gutter /usr/local/lib/gutter; do
+  if [ -n "$candidate" ] && [ -f "$candidate/app/shell/serve.mjs" ] && [ -d "$candidate/dist" ]; then
+    ROOT="$(cd "$candidate" && pwd)"
+    break
+  fi
+done
+if [ -z "$ROOT" ]; then
+  echo "Gutter launcher: cannot find app/shell/serve.mjs and dist/ beside the launcher. Run 'npm run build' in the repository or set GUTTER_DATA_DIR." >&2
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Gutter launcher: Node.js 20 or newer is required but 'node' was not found in PATH." >&2
+  exit 1
+fi
+if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)'; then
+  echo "Gutter launcher: Node.js 20 or newer is required (found $(node --version))." >&2
+  exit 1
+fi
+
+PORT="${GUTTER_PORT:-4173}"
+PROFILE="${GUTTER_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/gutter-desktop/profile}"
+NO_BROWSER="${GUTTER_NO_BROWSER:-0}"
+if [ "${1:-}" = "--server-only" ]; then NO_BROWSER=1; fi
+
+find_browser() {
+  if [ -n "${CHROME_PATH:-}" ] && [ -x "$CHROME_PATH" ]; then printf '%s\n' "$CHROME_PATH"; return 0; fi
+  for name in google-chrome-stable google-chrome chromium chromium-browser chrome; do
+    if command -v "$name" >/dev/null 2>&1; then command -v "$name"; return 0; fi
+  done
+  return 1
+}
+
+BROWSER=""
+if [ "$NO_BROWSER" != "1" ]; then
+  if ! BROWSER="$(find_browser)"; then
+    echo "Gutter launcher: no Chrome or Chromium found. Install one or set CHROME_PATH; use --server-only to run just the server." >&2
+    exit 1
+  fi
+fi
+
+SERVER_PID=""
+cleanup() {
+  if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+( cd "$ROOT" && PORT="$PORT" exec node app/shell/serve.mjs ) &
+SERVER_PID=$!
+
+if ! node -e '
+const http = require("http");
+const port = Number(process.argv[1]);
+const started = Date.now();
+(function check() {
+  const req = http.get({ host: "127.0.0.1", port, path: "/" }, (res) => {
+    res.resume();
+    if (res.statusCode === 200) process.exit(0);
+    setTimeout(check, 120);
+  });
+  req.on("error", () => {
+    if (Date.now() - started > 15000) process.exit(1);
+    setTimeout(check, 150);
+  });
+  req.setTimeout(1500, () => req.destroy());
+})();
+' "$PORT"; then
+  echo "Gutter launcher: the local server did not answer on http://127.0.0.1:$PORT/." >&2
+  exit 1
+fi
+
+URL="http://127.0.0.1:$PORT/"
+echo "Gutter: $URL"
+if [ "$NO_BROWSER" = "1" ]; then
+  echo "Server only; press Ctrl+C to stop (profile: $PROFILE)."
+  wait "$SERVER_PID"
+  exit 0
+fi
+
+mkdir -p "$PROFILE"
+"$BROWSER" --app="$URL" --user-data-dir="$PROFILE" --class=Gutter \
+  --no-first-run --no-default-browser-check --disable-default-apps >/dev/null 2>&1 &
+BROWSER_PID=$!
+wait "$BROWSER_PID" 2>/dev/null || true

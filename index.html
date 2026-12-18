@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gutter</title>
+    <meta name="description" content="Your own books, kept locally. An offline EPUB shelf." />
+    <meta name="theme-color" content="#2f2a24" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icons/icon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icons/icon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/app/shell/styles.css" />
+    <link rel="stylesheet" href="/app/design/tokens.css" />
+    <link rel="stylesheet" href="/app/design/base.css" />
+    <link rel="stylesheet" href="/app/design/components.css" />
+    <link rel="stylesheet" href="/app/design/icons.css" />
+    <link rel="stylesheet" href="/app/surface/surface.css" />
+  </head>
+  <body>
+    <a class="skip" href="#shelf">Skip to library</a>
+
+    <header class="masthead site-header" id="site-header">
+      <div class="masthead-brand">
+        <span class="wordmark">Gutter</span>
+        <span class="tagline">Your own books, kept locally.</span>
+      </div>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <button type="button" class="nav-link" data-view="shelf" id="nav-library" aria-current="page"><span class="g-icon-slot" data-icon="library" data-icon-size="md" aria-hidden="true"></span><span class="nav-label">Library</span></button>
+        <button type="button" class="nav-link" data-view="notebook" id="notebook-open"><span class="g-icon-slot" data-icon="notebook-pen" data-icon-size="md" aria-hidden="true"></span><span class="nav-label">Notebook</span></button>
+        <button type="button" class="nav-link" data-view="insights" id="nav-insights"><span class="g-icon-slot" data-icon="chart-column" data-icon-size="md" aria-hidden="true"></span><span class="nav-label">Insights</span></button>
+        <button type="button" class="nav-link" data-view="settings" id="nav-settings"><span class="g-icon-slot" data-icon="settings" data-icon-size="md" aria-hidden="true"></span><span class="nav-label">Settings</span></button>
+        <button type="button" class="nav-link" data-view="help" id="nav-help"><span class="g-icon-slot" data-icon="circle-help" data-icon-size="md" aria-hidden="true"></span><span class="nav-label">Help</span></button>
+      </nav>
+      <button id="quickfind-open" class="quickfind-trigger" type="button" aria-haspopup="dialog" aria-controls="quickfind-dialog" aria-keyshortcuts="Control+K Meta+K">
+        <span class="g-icon-slot" data-icon="search" data-icon-size="md" aria-hidden="true"></span>
+        <span class="quickfind-label">Quick find</span>
+        <kbd id="quickfind-kbd" class="quickfind-kbd" aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <div class="colophon-head shelf-sync" data-shelf-sync-host></div>
+    </header>
+
+    <main id="main">
+      <section id="shelf" class="shelf-view view" aria-labelledby="shelf-heading" tabindex="-1">
+        <input id="import-input" class="visually-hidden" type="file" accept=".epub,application/epub+zip" tabindex="-1" aria-label="Import EPUB book" />
+
+        <div class="view-head shelf-head">
+          <h1 id="shelf-heading" class="view-title">Library</h1>
+        </div>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div id="migration-notice" class="migration-notice" data-migration-notice role="status" aria-live="polite" hidden></div>
+
+        <div id="shelf-loading" class="shelf-loading" role="status" aria-live="polite">
+          <span class="loading-rule" aria-hidden="true"></span>
+          <span>Opening your library…</span>
+        </div>
+
+        <div id="shelf-error" class="shelf-error" role="alert" hidden>
+          <h2>Your library could not be opened</h2>
+          <p id="shelf-error-text">
+            Your book files were not changed. Gutter could not read the local library on this device.
+          </p>
+          <button id="shelf-retry" type="button">Reload</button>
+        </div>
+
+        <div id="shelf-content" hidden>
+          <section id="continue-reading" class="continue-strip" aria-labelledby="continue-heading" hidden>
+            <h2 id="continue-heading" class="section-kicker">Continue reading</h2>
+            <ul id="continue-list" class="continue-list" aria-label="Books in progress"></ul>
+          </section>
+
+          <div id="shelf-tools" class="shelf-tools" hidden>
+            <div class="find-wrap">
+              <span class="g-icon-slot field-icon" data-icon="search" data-icon-size="md" aria-hidden="true"></span>
+              <label class="visually-hidden" for="shelf-find">Find books by title, author, tag or collection</label>
+              <input
+                id="shelf-find"
+                class="shelf-find"
+                type="search"
+                inputmode="search"
+                placeholder="Find title, author, tag or collection"
+                aria-label="Find books by title, author, tag or collection"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="shelf-find-clear" class="shelf-find-clear icon-text-button" type="button" hidden aria-label="Clear search" title="Clear search"><span class="g-icon-slot" data-icon="x" data-icon-size="sm" aria-hidden="true"></span><span>Clear</span></button>
+            </div>
+            <p id="shelf-result" class="shelf-result" role="status" aria-live="polite">Showing all books: 0</p>
+            <div class="shelf-tool-group">
+              <label class="tool-label" for="shelf-sort"><span class="g-icon-slot" data-icon="arrow-up-down" data-icon-size="sm" aria-hidden="true"></span><span>Sort</span></label>
+              <span class="select-wrap">
+                <select id="shelf-sort" class="shelf-sort">
+                  <option value="added">Recently added</option>
+                  <option value="read">Recently read</option>
+                  <option value="title">Title (A, An, The ignored)</option>
+                  <option value="author">Author</option>
+                  <option value="progress">Progress</option>
+                  <option value="status">Status</option>
+                </select>
+                <span class="g-icon-slot select-chevron" data-icon="chevron-down" data-icon-size="sm" aria-hidden="true"></span>
+              </span>
+            </div>
+            <div class="shelf-tool-group view-toggle" role="group" aria-label="Shelf view">
+              <button id="view-grid" type="button" class="toggle-chip" data-view-choice="grid" aria-pressed="true"><span class="g-icon-slot" data-icon="layout-grid" data-icon-size="sm" aria-hidden="true"></span><span>Grid</span></button>
+              <button id="view-list" type="button" class="toggle-chip" data-view-choice="list" aria-pressed="false"><span class="g-icon-slot" data-icon="list" data-icon-size="sm" aria-hidden="true"></span><span>List</span></button>
+            </div>
+            <div class="shelf-tool-group">
+              <button id="shelf-select-toggle" type="button" class="tool-button" aria-pressed="false"><span class="g-icon-slot" data-icon="square-check" data-icon-size="sm" aria-hidden="true"></span><span>Select</span></button>
+              <button id="collections-open" type="button" class="tool-button"><span class="g-icon-slot" data-icon="folder-plus" data-icon-size="sm" aria-hidden="true"></span><span>Collections…</span></button>
+            </div>
+          </div>
+
+          <div id="shelf-filters" class="shelf-filters" role="group" aria-label="Filter books" hidden>
+            <span class="g-icon-slot filter-leading" data-icon="list-filter" data-icon-size="sm" aria-hidden="true"></span>
+            <div id="shelf-tag-filters" class="filter-chips"></div>
+            <button id="shelf-filters-more" class="filter-more" type="button" aria-expanded="false" hidden>More filters</button>
+          </div>
+
+          <p id="shelf-bulk-status" class="shelf-bulk-status" role="status" aria-live="polite"></p>
+
+          <div id="bulk-bar" class="bulk-bar" role="region" aria-label="Bulk actions" hidden>
+            <span id="bulk-count" class="bulk-count" role="status" aria-live="polite">0 selected</span>
+            <div class="bulk-group" role="group" aria-label="Set reading status for selected books">
+              <button type="button" class="bulk-btn" data-bulk-status="not-started">Not started</button>
+              <button type="button" class="bulk-btn" data-bulk-status="reading">Reading</button>
+              <button type="button" class="bulk-btn" data-bulk-status="finished">Finished</button>
+            </div>
+            <div class="bulk-group">
+              <button id="bulk-favourite" type="button" class="bulk-btn">Favourite</button>
+              <button id="bulk-unfavourite" type="button" class="bulk-btn">Unfavourite</button>
+            </div>
+            <div class="bulk-group">
+              <label class="tool-label" for="bulk-tag-input">Tag</label>
+              <input id="bulk-tag-input" class="bulk-input" type="text" placeholder="Add a tag" autocomplete="off" spellcheck="false" />
+              <button id="bulk-tag-add" type="button" class="bulk-btn"><span class="g-icon-slot" data-icon="plus" data-icon-size="sm" aria-hidden="true"></span><span>Add tag</span></button>
+            </div>
+            <div class="bulk-group">
+              <label class="tool-label" for="bulk-collection-select">Collection</label>
+              <select id="bulk-collection-select" class="bulk-select"></select>
+              <button id="bulk-collection-add" type="button" class="bulk-btn"><span class="g-icon-slot" data-icon="folder-plus" data-icon-size="sm" aria-hidden="true"></span><span>Add to collection</span></button>
+            </div>
+            <div class="bulk-group">
+              <button id="bulk-clear" type="button" class="bulk-btn"><span class="g-icon-slot" data-icon="x" data-icon-size="sm" aria-hidden="true"></span><span>Clear selection</span></button>
+              <button id="bulk-done" type="button" class="bulk-btn bulk-done"><span class="g-icon-slot" data-icon="check" data-icon-size="sm" aria-hidden="true"></span><span>Done</span></button>
+            </div>
+          </div>
+
+          <div id="shelf-wrap" class="shelf-wrap" data-view="grid">
+            <ul id="shelf-list" class="shelf-list" aria-label="Books on your shelf"></ul>
+            <div id="shelf-paging" class="paging-row" hidden></div>
+            <div id="shelf-filter-empty" class="shelf-filter-empty" hidden>
+              <span id="shelf-filter-empty-text" class="shelf-filter-empty-text"></span>
+              <button id="shelf-clear-filter" class="shelf-clear-filter" type="button"><span class="g-icon-slot" data-icon="x" data-icon-size="sm" aria-hidden="true"></span><span>Clear filters</span></button>
+              <button id="shelf-filter-add" class="shelf-clear-filter" type="button"><span class="g-icon-slot" data-icon="plus" data-icon-size="sm" aria-hidden="true"></span><span>Add a book</span></button>
+            </div>
+            <button id="add-book" class="add" type="button" hidden>
+              <span class="add-plate"><span class="plus" aria-hidden="true"><span class="g-icon-slot" data-icon="plus" data-icon-size="lg" aria-hidden="true"></span></span><span>Add a book</span></span>
+            </button>
+          </div>
+
+          <div id="empty-shelf" class="empty" hidden>
+            <button id="blank-book" class="blank-book" type="button">
+              <span class="empty-line">No books yet.</span>
+              <span class="empty-rule" aria-hidden="true"></span>
+              <span class="empty-sub">Add a book to begin.</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="notebook" class="notebook-view view" aria-labelledby="notebook-heading" tabindex="-1" hidden>
+        <div class="view-head nb-front">
+          <div class="nb-front-head">
+            <h1 id="notebook-heading" class="view-title">Notebook</h1>
+            <button id="notebook-close" class="nb-close" type="button"><span class="g-icon-slot" data-icon="arrow-left" data-icon-size="sm" aria-hidden="true"></span><span>Back to library</span></button>
+          </div>
+          <p class="view-sub nb-truth">Marks and notes by book.</p>
+        </div>
+
+        <p id="notebook-result" class="nb-result" role="status" aria-live="polite"></p>
+
+        <div class="nb-search-row">
+          <span class="g-icon-slot field-icon" data-icon="search" data-icon-size="md" aria-hidden="true"></span>
+          <label class="visually-hidden" for="notebook-search">Search marks and notes</label>
+          <input
+            id="notebook-search"
+            class="nb-search"
+            type="search"
+            placeholder="Search marks and notes"
+            aria-label="Search marks and notes"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="notebook-search-clear" class="nb-search-clear icon-text-button" type="button" hidden aria-label="Clear search" title="Clear search"><span class="g-icon-slot" data-icon="x" data-icon-size="sm" aria-hidden="true"></span><span>Clear</span></button>
+        </div>
+
+        <div id="notebook-filters" class="nb-filters">
+          <div class="nb-filter-group nb-filter-books" data-filter-group="books" role="group" aria-label="Filter by book" hidden></div>
+          <div class="nb-filter-group nb-filter-status" data-filter-group="status" role="group" aria-label="Filter by reading status" hidden></div>
+          <div class="nb-filter-group nb-filter-favourite" data-filter-group="favourite" role="group" aria-label="Filter by favourite" hidden></div>
+          <div class="nb-filter-group nb-filter-collections" data-filter-group="collections" role="group" aria-label="Filter by collection" hidden></div>
+          <div class="nb-filter-group nb-tags nb-tag-area" data-notebook-tags data-filter-group="tags" role="group" aria-label="Filter by book tag" hidden></div>
+          <div class="nb-filter-group nb-filter-colours" data-filter-group="colours" role="group" aria-label="Filter by colour" hidden></div>
+          <button id="notebook-tags-more" class="filter-more" type="button" aria-expanded="false" hidden>More tags</button>
+        </div>
+
+        <div id="notebook-active" class="nb-active" hidden>
+          <p id="notebook-active-text" class="nb-active-text"></p>
+          <button id="notebook-clear-filters" class="nb-clear-filters" type="button"><span class="g-icon-slot" data-icon="x" data-icon-size="sm" aria-hidden="true"></span><span>Clear</span></button>
+        </div>
+
+        <p id="notebook-unreadable" class="nb-unreadable" role="status" hidden></p>
+        <p id="notebook-loading" class="nb-loading" role="status" aria-live="polite" hidden>Opening your mark index…</p>
+        <div id="notebook-list" class="nb-list"></div>
+        <div id="notebook-paging" class="paging-row" hidden></div>
+        <div class="nb-empty" data-notebook-empty role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section id="insights" class="insights-view view" aria-labelledby="insights-heading" tabindex="-1" hidden>
+        <div class="view-head insights-head">
+          <h1 id="insights-heading" class="view-title">Insights</h1>
+          <p class="view-sub">Reading time on this device.</p>
+        </div>
+
+        <p id="insights-begin" class="insights-begin"></p>
+        <p id="insights-loading" class="insights-loading" role="status" aria-live="polite">Opening your reading history…</p>
+
+        <div id="insights-corrupt" class="insights-state" role="alert" hidden>
+          <h2 class="insights-state-title">Your reading history could not be read</h2>
+          <p id="insights-corrupt-text">Your books, marks and notes are unchanged. Gutter keeps the unreadable history file untouched so nothing is destroyed.</p>
+          <button id="insights-start-fresh" type="button" class="tool-button"><span class="g-icon-slot" data-icon="rotate-ccw" data-icon-size="sm" aria-hidden="true"></span><span>Start fresh history</span></button>
+          <div id="insights-fresh-confirm" class="insights-fresh-confirm" hidden>
+            <p>Start fresh history from today? The unreadable history file is replaced with a new, empty history that begins today. Books, marks and notes are not changed.</p>
+            <button id="insights-fresh-yes" type="button" class="tool-button primary"><span class="g-icon-slot" data-icon="check" data-icon-size="sm" aria-hidden="true"></span><span>Start fresh from today</span></button>
+            <button id="insights-fresh-cancel" type="button" class="tool-button">Cancel</button>
+          </div>
+          <p id="insights-fresh-status" class="manage-leaf-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="insights-empty" class="insights-state" hidden>
+          <h2 class="insights-state-title">No reading history yet</h2>
+          <p>History begins the first time you open a book and read for a while. It is kept on this device, in your library export and in your own configured sync. Nothing is invented for time before that.</p>
+          <button id="insights-empty-library" type="button" class="quiet-action"><span class="g-icon-slot" data-icon="library" data-icon-size="sm" aria-hidden="true"></span><span>Go to Library</span></button>
+        </div>
+
+        <div id="insights-body" hidden>
+          <p id="insights-live" class="visually-hidden" role="status" aria-live="polite"></p>
+
+          <section class="insights-section" aria-labelledby="insights-overview-heading">
+            <h2 id="insights-overview-heading" class="section-kicker"><span class="g-icon-slot" data-icon="chart-column" data-icon-size="sm" aria-hidden="true"></span><span>Overview</span></h2>
+            <dl id="insights-overview" class="insights-overview"></dl>
+          </section>
+
+          <section class="insights-section" aria-labelledby="insights-time-heading">
+            <div class="insights-section-head">
+              <h2 id="insights-time-heading" class="section-kicker"><span class="g-icon-slot" data-icon="clock" data-icon-size="sm" aria-hidden="true"></span><span>Reading time</span></h2>
+              <div id="insights-period-switch" class="segmented insights-period-switch" role="group" aria-label="Reading time period">
+                <button type="button" data-insight-period="week" aria-pressed="false">Week</button>
+                <button type="button" data-insight-period="month" aria-pressed="true">Month</button>
+                <button type="button" data-insight-period="year" aria-pressed="false">Year</button>
+              </div>
+              <div class="insights-period-nav" role="group" aria-label="Change period">
+                <button id="insights-prev" type="button" class="icon-button" aria-label="Previous period" title="Previous period"><span class="g-icon-slot" data-icon="chevron-left" data-icon-size="md" aria-hidden="true"></span></button>
+                <span id="insights-period-label" class="insights-period-label"></span>
+                <button id="insights-next" type="button" class="icon-button" aria-label="Next period" title="Next period"><span class="g-icon-slot" data-icon="chevron-right" data-icon-size="md" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <p id="insights-period-total" class="insights-total"></p>
+            <div id="insights-chart" class="insights-chart" hidden></div>
+            <div id="insights-month-calendar-wrap" hidden>
+              <div id="insights-calendar" class="insights-calendar" role="grid" aria-label="Reading calendar"></div>
+              <div id="insights-day-detail" class="insights-day-detail" aria-live="polite"></div>
+            </div>
+            <details id="insights-table-details" class="insights-table-details">
+              <summary><span class="g-icon-slot" data-icon="list" data-icon-size="sm" aria-hidden="true"></span><span>Show as table</span></summary>
+              <div id="insights-table"></div>
+            </details>
+          </section>
+
+          <section class="insights-section" aria-labelledby="insights-goal-heading">
+            <h2 id="insights-goal-heading" class="section-kicker"><span class="g-icon-slot" data-icon="target" data-icon-size="sm" aria-hidden="true"></span><span>Reading goal</span></h2>
+            <div id="insights-goal" class="insights-goal"></div>
+            <p id="insights-goal-status" class="manage-leaf-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="insights-section" aria-labelledby="insights-year-heading">
+            <div class="insights-section-head">
+              <h2 id="insights-year-heading" class="section-kicker"><span class="g-icon-slot" data-icon="calendar" data-icon-size="sm" aria-hidden="true"></span><span>Year in review</span></h2>
+              <div class="insights-period-nav" role="group" aria-label="Change review year">
+                <button id="insights-year-prev" type="button" class="icon-button" aria-label="Previous year" title="Previous year"><span class="g-icon-slot" data-icon="chevron-left" data-icon-size="md" aria-hidden="true"></span></button>
+                <span id="insights-year-label" class="insights-period-label"></span>
+                <button id="insights-year-next" type="button" class="icon-button" aria-label="Next year" title="Next year"><span class="g-icon-slot" data-icon="chevron-right" data-icon-size="md" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <div id="insights-year" class="insights-year"></div>
+          </section>
+
+          <details class="ui-disclosure insights-scope">
+            <summary>About reading history on this device</summary>
+            <p class="honest-note">
+              Reading history and your daily goal are kept on this device, in your library export and in your own
+              configured sync. Removed books stay in your history by title snapshot, and older finishes before history
+              began are shown as “date not recorded”.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section id="settings" class="settings-view view" aria-labelledby="settings-heading" tabindex="-1" hidden>
+        <div class="view-head">
+          <h1 id="settings-heading" class="view-title">Settings</h1>
+          <p class="view-sub">Sync, library and privacy.</p>
+        </div>
+
+        <section id="settings-sync" class="settings-section" aria-labelledby="settings-sync-heading">
+          <h2 id="settings-sync-heading" class="settings-heading"><span class="g-icon-slot" data-icon="refresh-cw" data-icon-size="md" aria-hidden="true"></span><span>Sync &amp; accounts</span></h2>
+          <div data-settings-sync></div>
+          <p class="hint-line">
+            <button type="button" class="hint-toggle" data-hint-toggle aria-expanded="false" aria-controls="settings-sync-hint" aria-label="About sync status and errors"><span class="hint-toggle-icon g-icon-slot" data-icon="info" data-icon-size="sm" aria-hidden="true"></span><span class="hint-toggle-label">About sync</span></button>
+            <span id="settings-sync-hint" class="hint-text" hidden>
+              The status sentence names each honest state: no account set up,
+              saved-and-locked until unlocked for this visit, unlocked on this device,
+              syncing, offline, error, synced, restored or nothing new. A wrong passphrase
+              changes nothing; offline keeps your library safe here. Technical references
+              appear only under Sync diagnostics.
+            </span>
+          </p>
+        </section>
+
+        <section id="settings-library" class="settings-section" aria-labelledby="settings-library-heading">
+          <h2 id="settings-library-heading" class="settings-heading"><span class="g-icon-slot" data-icon="library" data-icon-size="md" aria-hidden="true"></span><span>Library &amp; data</span></h2>
+          <p class="settings-intro">Verify, back up, restore or recover. Books stay on this device unless you export or sync.</p>
+          <details class="ui-disclosure settings-detail">
+            <summary>About backups, verify, recovery and Recently removed</summary>
+            <p class="settings-note">
+              Backups are local files and are not encrypted. A complete backup carries every registered reader
+              section: book files, reading positions, marks, notes, tags, organisation details, edited book records,
+              custom covers, reading history and goal, reading preferences and saved UI state. It records per-section
+              counts and checksums. Sync tokens and passphrases, device-local backup and undo journals, and Recently
+              removed (the device-local kept copy) are excluded from backup files. On open, Gutter migrates older
+              saved data forward while keeping earlier copies, sets unreadable data safely aside in quarantine, and
+              leaves newer-version data untouched with a plain notice. Verify library checks fixity across book files,
+              covers, the index, owned documents, unlisted files and quarantine and reports without repairing
+              anything; Recover library is a separate confirmed action that preserves damaged bytes in quarantine and
+              never deletes them. Older Gutter library-export/1 backups and reading-data-only files remain
+              importable, repeating an import changes nothing, and undo is single use.
+            </p>
+            <p class="settings-note">
+              Removing a book moves it to Recently removed, a device-local copy kept on this device so you can
+              restore it; it is not included in backup files. There is no automatic expiry. Restore checks the kept
+              files first, and Delete permanently removes only this device’s kept copy without changing backup files,
+              configured sync storage or other devices’ local copies.
+            </p>
+          </details>
+          <div id="library-summary" class="library-summary" aria-live="polite"></div>
+          <div class="library-actions" role="group" aria-label="Library actions">
+            <button id="verify-button" type="button" aria-describedby="verify-hint"><span class="g-icon-slot" data-icon="shield-check" data-icon-size="sm" aria-hidden="true"></span><span>Verify library</span></button>
+            <button id="recover-button" type="button" aria-describedby="verify-hint"><span class="g-icon-slot" data-icon="rotate-ccw" data-icon-size="sm" aria-hidden="true"></span><span>Recover library…</span></button>
+            <button id="export-library" type="button" aria-describedby="backup-hint"><span class="g-icon-slot" data-icon="download" data-icon-size="sm" aria-hidden="true"></span><span>Back up…</span></button>
+            <button id="recently-removed-open" type="button" aria-expanded="false" aria-controls="recently-removed-panel"><span class="g-icon-slot" data-icon="archive" data-icon-size="sm" aria-hidden="true"></span><span>Recently removed</span></button>
+            <button class="import-control durable-import" type="button" aria-describedby="restore-error">
+              <span class="import-label"><span class="g-icon-slot" data-icon="upload" data-icon-size="sm" aria-hidden="true"></span><span>Restore from file…</span></span>
+            </button>
+            <input id="import-library-input" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-label="Choose a Gutter backup file" aria-describedby="restore-error" />
+          </div>
+          <p id="backup-last" class="backup-last"></p>
+          <div id="undo-panel" class="undo-panel" hidden>
+            <p id="undo-panel-text" class="undo-panel-text"></p>
+            <button id="undo-last" type="button">Undo last import</button>
+          </div>
+          <section id="recently-removed-panel" class="recently-removed" data-recently-removed aria-labelledby="recently-removed-heading" hidden>
+            <div class="recently-removed-head">
+              <h3 id="recently-removed-heading" class="recently-removed-heading" tabindex="-1">Recently removed</h3>
+              <button id="recently-removed-close" type="button" class="icon-button" aria-label="Close Recently removed" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+            </div>
+            <p id="recently-removed-message" class="recently-removed-message" role="status" aria-live="polite"></p>
+            <div id="recently-removed-list" class="recently-removed-list"></div>
+            <p class="recently-removed-footer">Kept only on this device. Not included in backup files. Restoring checks the kept files before putting the book back.</p>
+            <div id="recently-removed-actions" class="recently-removed-actions">
+              <button id="recently-removed-delete-all" type="button" hidden>Delete all permanently…</button>
+            </div>
+          </section>
+          <p class="hint-line">
+            <button type="button" class="hint-toggle" data-hint-toggle aria-expanded="false" aria-controls="backup-hint" aria-label="About backups and restore"><span class="hint-toggle-icon g-icon-slot" data-icon="info" data-icon-size="sm" aria-hidden="true"></span><span class="hint-toggle-label">About backups</span></button>
+            <span id="backup-hint" class="hint-text" hidden>
+              Back up… offers a complete full backup (every registered reader section including book files,
+              preferences and saved UI state, with per-section counts and checksums) or reading data only
+              (the same reader sections without book files). Choosing a backup file opens a preview before
+              anything is written: it verifies every book’s fingerprint, shows what is new or different,
+              lets you choose per category how conflicts are handled, keeps an undo copy of the last import,
+              and accepts older library-export/1 and reading-data-only files. Files are not encrypted and
+              contain no sync tokens or passphrases.
+            </span>
+          </p>
+          <p class="hint-line">
+            <button type="button" class="hint-toggle" data-hint-toggle aria-expanded="false" aria-controls="verify-hint" aria-label="About Verify library"><span class="hint-toggle-icon g-icon-slot" data-icon="info" data-icon-size="sm" aria-hidden="true"></span><span class="hint-toggle-label">About verify</span></button>
+            <span id="verify-hint" class="hint-text" hidden>
+              Verify library re-checks fixity across the library index, every stored book file, covers, owned
+              saved documents, unlisted stored files and quarantined items, and reports in plain words without
+              deleting, repairing or rewriting anything. Recover library is a separate confirmed action; it
+              keeps damaged saved documents safely in quarantine, never overwrites quarantined bytes and leaves
+              stored books, covers and unlisted files exactly as they are.
+            </span>
+          </p>
+          <div id="durable-notice" class="durable-notice" role="status" aria-live="polite" hidden></div>
+          <p id="durable-status" class="durable-status" role="status" aria-live="polite"></p>
+          <div id="verify-result" class="verify-result" role="status" aria-live="polite"></div>
+          <details class="ui-disclosure storage-detail">
+            <summary>How books are stored on this device</summary>
+            <p class="storage-note">
+              Books are stored unchanged on this device, named by a SHA-256 fingerprint of their bytes.
+              A book file is only shelved after its contents are checked; the index can be rebuilt from
+              the stored files if it is ever damaged.
+            </p>
+          </details>
+          <details class="diagnostics">
+            <summary>Diagnostics</summary>
+            <p class="diagnostics-note">Read-only view of the local library index for troubleshooting. It contains internal storage names and is not needed for everyday use; ordinary status and actions live above, never only here.</p>
+            <pre data-library-json></pre>
+          </details>
+        </section>
+
+        <section id="settings-appearance" class="settings-section" aria-labelledby="settings-appearance-heading">
+          <h2 id="settings-appearance-heading" class="settings-heading"><span class="g-icon-slot" data-icon="type" data-icon-size="md" aria-hidden="true"></span><span>Appearance &amp; reading</span></h2>
+          <p class="settings-intro">Text size, theme tone, reading mode and Contents live in a book's Aa panel.</p>
+          <details class="ui-disclosure settings-detail">
+            <summary>About reading preferences</summary>
+            <p class="settings-note">
+              Type size, theme tone, Scrolled or Paginated mode and Contents live on the reading page
+              itself in the Aa panel, so there is one place to adjust a book rather than two.
+            </p>
+            <p class="settings-note">
+              Open a book and choose the Aa control<span class="kbd-hint">, or press <kbd>m</kbd></span> while reading. Gutter follows
+              your system’s reduced-motion and contrast preferences; there are no separate shell themes.
+            </p>
+          </details>
+          <button type="button" class="tool-button" data-goto-help data-help-target="shortcuts"><span class="g-icon-slot" data-icon="type" data-icon-size="sm" aria-hidden="true"></span><span>Open Help: reading controls</span></button>
+        </section>
+
+        <section id="settings-about" class="settings-section" aria-labelledby="settings-about-heading">
+          <h2 id="settings-about-heading" class="settings-heading"><span class="g-icon-slot" data-icon="shield-check" data-icon-size="md" aria-hidden="true"></span><span>About &amp; privacy</span></h2>
+          <p class="settings-intro">A local-first EPUB shelf with no store, telemetry or DRM removal.</p>
+          <details class="ui-disclosure settings-detail">
+            <summary>About Gutter, privacy and version</summary>
+            <p class="settings-note">
+              Gutter is a local-first EPUB shelf: your books, reading positions, marks, notes and
+              organisation details live in this browser on this device.
+            </p>
+            <p class="settings-note">
+              There is no store, no recommendation feed, no telemetry, no advertising and no DRM
+              removal. Optional sync uses only the GitHub repository and Hugging Face dataset you
+              configure with your own token; nothing is sent anywhere else.
+            </p>
+            <p class="settings-note">
+              Gutter 0.1.0. For the full guide to every shipped control, see <code>README.md</code> and
+              <code>docs/user-guide.md</code>, or read the Help page here.
+            </p>
+          </details>
+          <button type="button" class="tool-button" data-goto-help><span class="g-icon-slot" data-icon="circle-help" data-icon-size="sm" aria-hidden="true"></span><span>Read Help</span></button>
+        </section>
+      </section>
+
+      <section id="help" class="help-view view" aria-labelledby="help-heading" tabindex="-1" hidden>
+        <div class="view-head">
+          <h1 id="help-heading" class="view-title">Help</h1>
+          <p class="view-sub">How Gutter works and where your books live.</p>
+        </div>
+        <div id="help-content" class="help-content"></div>
+        <div class="help-actions">
+          <button id="show-welcome" type="button" class="tool-button"><span class="g-icon-slot" data-icon="book-open" data-icon-size="sm" aria-hidden="true"></span><span>Show welcome again</span></button>
+        </div>
+      </section>
+
+      <section id="reader" class="reader-view" aria-labelledby="reader-title" hidden>
+        <div class="reader-bar">
+          <button id="back-button" type="button">Back to shelf</button>
+          <h2 id="reader-title"></h2>
+        </div>
+        <div class="reader-body">
+          <nav class="contents" aria-label="Contents">
+            <h3>Contents</h3>
+            <ol id="contents-list"></ol>
+          </nav>
+          <article id="chapter" class="chapter" aria-label="Chapter text"></article>
+        </div>
+      </section>
+    </main>
+
+    <aside id="manage-leaf" class="book-manage-leaf dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="manage-leaf-title" hidden>
+      <div class="manage-leaf-head">
+        <div id="manage-leaf-cover" class="manage-cover-wrap" aria-hidden="true"></div>
+        <div class="manage-leaf-headtext">
+          <p class="manage-kicker">Book details</p>
+          <h2 id="manage-leaf-title" class="manage-leaf-title"></h2>
+          <p id="manage-leaf-author" class="manage-leaf-author"></p>
+          <p id="manage-leaf-series" class="manage-leaf-series" hidden></p>
+          <div class="cover-actions">
+            <button id="manage-leaf-cover-change" type="button" class="quiet-action"><span class="g-icon-slot" data-icon="image" data-icon-size="sm" aria-hidden="true"></span><span>Change cover</span></button>
+            <button id="manage-leaf-cover-reset" type="button" class="quiet-action" hidden><span class="g-icon-slot" data-icon="rotate-ccw" data-icon-size="sm" aria-hidden="true"></span><span>Reset to file cover</span></button>
+          </div>
+        </div>
+        <button id="manage-leaf-close" class="manage-leaf-close icon-button" type="button" aria-label="Close book details" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p id="manage-leaf-cover-notice" class="honest-note cover-notice" hidden></p>
+
+      <section class="manage-section" aria-labelledby="manage-reading-heading">
+        <h3 id="manage-reading-heading" class="manage-leaf-heading"><span class="g-icon-slot" data-icon="book-open" data-icon-size="sm" aria-hidden="true"></span><span>Reading</span></h3>
+        <p class="manage-leaf-place">Where you left off: <span id="manage-leaf-progress" class="manage-leaf-progress"></span></p>
+        <div class="manage-reading-actions">
+          <button id="manage-leaf-open" type="button"><span class="g-icon-slot" data-icon="book-open" data-icon-size="sm" aria-hidden="true"></span><span>Open book</span></button>
+        </div>
+      </section>
+
+      <section class="manage-section" aria-labelledby="manage-organise-heading">
+        <h3 id="manage-organise-heading" class="manage-leaf-heading"><span class="g-icon-slot" data-icon="folder-plus" data-icon-size="sm" aria-hidden="true"></span><span>Organise</span></h3>
+        <div class="manage-field">
+          <span id="manage-status-label" class="manage-field-label">Reading status</span>
+          <div id="manage-leaf-status-group" class="segmented" role="group" aria-labelledby="manage-status-label">
+            <button type="button" data-status="not-started" aria-pressed="false">Not started</button>
+            <button type="button" data-status="reading" aria-pressed="false">Reading</button>
+            <button type="button" data-status="finished" aria-pressed="false">Finished</button>
+          </div>
+        </div>
+        <div class="manage-field">
+          <button id="manage-leaf-favourite" type="button" class="toggle-chip" aria-pressed="false">Favourite</button>
+        </div>
+        <div class="manage-field">
+          <span id="manage-collections-label" class="manage-field-label">Collections</span>
+          <div id="manage-leaf-collections" class="check-list" role="group" aria-labelledby="manage-collections-label"></div>
+          <form id="manage-leaf-collection-form" class="inline-form" novalidate>
+            <label class="visually-hidden" for="manage-leaf-collection-input">New collection name</label>
+            <input id="manage-leaf-collection-input" type="text" placeholder="New collection" autocomplete="off" />
+            <button type="submit">Create &amp; add</button>
+          </form>
+          <button id="manage-leaf-manage-collections" type="button" class="quiet-action"><span class="g-icon-slot" data-icon="folder-plus" data-icon-size="sm" aria-hidden="true"></span><span>Manage collections…</span></button>
+        </div>
+        <details class="ui-disclosure compact-disclosure">
+          <summary>About status, collections and sync</summary>
+          <p class="honest-note">
+            Status, favourites, collections and edited titles or authors are kept on this device, included in
+            your library export and carried by your own configured sync.
+          </p>
+        </details>
+        <p id="manage-leaf-org-notice" class="honest-note" hidden></p>
+      </section>
+
+      <section class="manage-section" aria-labelledby="manage-metadata-heading">
+        <h3 id="manage-metadata-heading" class="manage-leaf-heading"><span class="g-icon-slot" data-icon="notebook-pen" data-icon-size="sm" aria-hidden="true"></span><span>Book record</span></h3>
+        <p id="manage-leaf-meta-status" class="meta-status" hidden></p>
+        <div id="manage-leaf-meta-view" class="meta-view record-view">
+          <div class="record-field">
+            <span class="meta-label">Title</span>
+            <span id="manage-leaf-title-value" class="meta-value"></span>
+            <span id="manage-leaf-title-origin" class="meta-origin"></span>
+            <button type="button" class="record-reset quiet-action" data-record-reset="title" hidden>Reset title</button>
+          </div>
+          <div class="record-field">
+            <span class="meta-label">Author</span>
+            <span id="manage-leaf-author-value" class="meta-value"></span>
+            <span id="manage-leaf-author-origin" class="meta-origin"></span>
+            <button type="button" class="record-reset quiet-action" data-record-reset="author" hidden>Reset author</button>
+          </div>
+          <div class="record-field" id="manage-record-series-field" hidden>
+            <span class="meta-label">Series</span>
+            <span id="manage-leaf-series-value" class="meta-value"></span>
+            <span id="manage-leaf-series-origin" class="meta-origin"></span>
+            <button type="button" class="record-reset quiet-action" data-record-reset="series" hidden>Reset series</button>
+          </div>
+          <div class="record-field" id="manage-record-publisher-field" hidden>
+            <span class="meta-label">Publisher</span>
+            <span id="manage-leaf-publisher-value" class="meta-value"></span>
+            <span id="manage-leaf-publisher-origin" class="meta-origin"></span>
+            <button type="button" class="record-reset quiet-action" data-record-reset="publisher" hidden>Reset publisher</button>
+          </div>
+          <div class="record-field" id="manage-record-published-field" hidden>
+            <span class="meta-label">Published</span>
+            <span id="manage-leaf-published-value" class="meta-value"></span>
+            <span class="meta-origin">from file</span>
+          </div>
+          <div class="record-field record-description-field" id="manage-record-description-field" hidden>
+            <span class="meta-label">Description</span>
+            <span id="manage-leaf-description-origin" class="meta-origin"></span>
+            <button type="button" class="record-reset quiet-action" data-record-reset="description" hidden>Reset description</button>
+            <div id="manage-leaf-description" class="record-description"></div>
+            <button id="manage-leaf-description-more" type="button" class="quiet-action" aria-expanded="false" hidden>Read more</button>
+          </div>
+          <div class="record-field" id="manage-record-subjects-field" hidden>
+            <span class="meta-label">Subjects</span>
+            <div id="manage-leaf-subjects" class="subject-list"></div>
+          </div>
+          <div class="record-field" id="manage-record-identifiers-field" hidden>
+            <span class="meta-label">Identifiers</span>
+            <div id="manage-leaf-identifiers" class="record-identifiers"></div>
+          </div>
+          <div class="meta-actions">
+            <button id="manage-leaf-edit-open" type="button"><span class="g-icon-slot" data-icon="pencil" data-icon-size="sm" aria-hidden="true"></span><span>Edit book record</span></button>
+            <button id="manage-leaf-reset" type="button" aria-describedby="manage-reset-hint"><span class="g-icon-slot" data-icon="rotate-ccw" data-icon-size="sm" aria-hidden="true"></span><span>Reset to file metadata</span></button>
+          </div>
+          <p class="hint-line">
+            <button type="button" class="hint-toggle" data-hint-toggle aria-expanded="false" aria-controls="manage-reset-hint" aria-label="About Reset to file metadata"><span class="hint-toggle-icon g-icon-slot" data-icon="info" data-icon-size="sm" aria-hidden="true"></span><span class="hint-toggle-label">About reset</span></button>
+            <span id="manage-reset-hint" class="hint-text" hidden>
+              Reset restores the title, author, series, publisher and description from the stored EPUB.
+              Tags, collections, reading status and your cover are not changed. The stored EPUB itself is never modified.
+            </span>
+          </p>
+        </div>
+        <form id="manage-leaf-edit-form" class="record-edit-form" novalidate hidden>
+          <fieldset class="record-edit-fieldset">
+            <legend class="visually-hidden">Book record fields</legend>
+          <div class="record-edit-field">
+            <label for="manage-leaf-title-input">Title</label>
+            <input id="manage-leaf-title-input" type="text" autocomplete="off" aria-describedby="manage-leaf-title-error" />
+            <p id="manage-leaf-title-error" class="field-error"></p>
+          </div>
+          <div class="record-edit-field">
+            <label for="manage-leaf-author-input">Author</label>
+            <input id="manage-leaf-author-input" type="text" autocomplete="off" aria-describedby="manage-leaf-author-error" />
+            <p id="manage-leaf-author-error" class="field-error"></p>
+          </div>
+          <div class="record-edit-field">
+            <label for="manage-leaf-series-input">Series name</label>
+            <input id="manage-leaf-series-input" type="text" autocomplete="off" aria-describedby="manage-leaf-series-error" />
+            <p id="manage-leaf-series-error" class="field-error"></p>
+          </div>
+          <div class="record-edit-field">
+            <label for="manage-leaf-series-number-input">Series number <span class="field-hint">(optional, positive)</span></label>
+            <input id="manage-leaf-series-number-input" type="text" inputmode="decimal" autocomplete="off" aria-describedby="manage-leaf-series-number-error" />
+            <p id="manage-leaf-series-number-error" class="field-error"></p>
+          </div>
+          <div class="record-edit-field">
+            <label for="manage-leaf-publisher-input">Publisher</label>
+            <input id="manage-leaf-publisher-input" type="text" autocomplete="off" aria-describedby="manage-leaf-publisher-error" />
+            <p id="manage-leaf-publisher-error" class="field-error"></p>
+          </div>
+          <div class="record-edit-field">
+            <label for="manage-leaf-description-input">Description</label>
+            <textarea id="manage-leaf-description-input" rows="5" maxlength="4000" aria-describedby="manage-leaf-description-error manage-leaf-description-count"></textarea>
+            <p id="manage-leaf-description-count" class="field-hint">0 / 4000 characters</p>
+            <p id="manage-leaf-description-error" class="field-error"></p>
+          </div>
+          </fieldset>
+          <p id="manage-leaf-edit-error" class="field-error" role="alert"></p>
+          <div class="meta-actions">
+            <button id="manage-leaf-edit-save" type="submit">Save book record</button>
+            <button id="manage-leaf-edit-cancel" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="manage-section" aria-labelledby="manage-tags-heading">
+        <h3 id="manage-tags-heading" class="manage-leaf-heading"><span class="g-icon-slot" data-icon="tag" data-icon-size="sm" aria-hidden="true"></span><span>Tags</span></h3>
+        <div id="manage-leaf-tag-list" class="manage-leaf-tag-list"></div>
+        <form id="manage-leaf-tag-form" class="manage-leaf-tag-form" novalidate>
+          <label class="visually-hidden" for="manage-leaf-tag-input">Add a tag</label>
+          <input
+            id="manage-leaf-tag-input"
+            class="manage-leaf-tag-input"
+            type="text"
+            placeholder="Add a tag"
+            aria-label="Add a tag"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="manage-leaf-add-tag" class="manage-leaf-add-tag" type="submit">Add tag</button>
+        </form>
+        <p class="honest-note">Book tags stay on the existing book records and travel with sync and the Notebook.</p>
+      </section>
+
+      <section class="manage-section" aria-labelledby="manage-facts-heading">
+        <h3 id="manage-facts-heading" class="manage-leaf-heading"><span class="g-icon-slot" data-icon="info" data-icon-size="sm" aria-hidden="true"></span><span>Book facts</span></h3>
+        <p id="manage-leaf-facts" class="manage-facts"></p>
+      </section>
+
+      <p id="manage-leaf-status" class="manage-leaf-status" role="status" aria-live="polite"></p>
+      <div id="manage-leaf-actions" class="manage-leaf-actions">
+        <button id="manage-leaf-refresh" class="manage-leaf-refresh" type="button"><span class="g-icon-slot" data-icon="refresh-cw" data-icon-size="sm" aria-hidden="true"></span><span>Refresh from file</span></button>
+        <button id="manage-leaf-remove-open" class="manage-leaf-remove-open" type="button"><span class="g-icon-slot" data-icon="trash" data-icon-size="sm" aria-hidden="true"></span><span>Remove from library…</span></button>
+      </div>
+      <div id="manage-leaf-confirm" class="manage-leaf-confirm" hidden>
+        <p id="manage-leaf-confirm-text" class="manage-leaf-confirm-text"></p>
+        <p class="manage-leaf-choice-actions">
+          <button id="manage-leaf-cancel" class="manage-leaf-cancel" type="button">Cancel</button>
+          <button id="manage-leaf-move" class="manage-leaf-move" type="button" aria-describedby="manage-leaf-confirm-text">Move to Recently removed</button>
+        </p>
+      </div>
+    </aside>
+
+    <aside id="collections-sheet" class="collections-sheet dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="collections-heading" hidden>
+      <div class="sheet-head">
+        <div>
+          <p class="manage-kicker">Shelves</p>
+          <h2 id="collections-heading" class="manage-leaf-title"><span class="g-icon-slot" data-icon="folder-plus" data-icon-size="md" aria-hidden="true"></span><span>Collections</span></h2>
+        </div>
+        <button id="collections-close" class="manage-leaf-close icon-button" type="button" aria-label="Close collections" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p class="sheet-note sheet-truth">Your own named shelves. Removing one never deletes books or tags.</p>
+      <details class="ui-disclosure sheet-disclosure">
+        <summary>About collections and sync</summary>
+        <p class="sheet-note">
+          Collections are shelves you name yourself. A book can be in several, and deleting a collection
+          never deletes books or tags. They are kept on this device, included in the library export and
+          carried by your own configured sync.
+        </p>
+      </details>
+      <form id="collections-form" class="inline-form collections-form" novalidate>
+        <label for="collections-new-input">New collection</label>
+        <input id="collections-new-input" type="text" placeholder="e.g. Evening reading" autocomplete="off" />
+        <button type="submit"><span class="g-icon-slot" data-icon="plus" data-icon-size="sm" aria-hidden="true"></span><span>Create collection</span></button>
+      </form>
+      <p id="collections-message" class="sheet-status" role="status" aria-live="polite"></p>
+      <ul id="collections-list" class="collections-list" aria-label="Your collections"></ul>
+    </aside>
+
+    <aside id="cover-picker" class="cover-picker dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="cover-picker-heading" hidden>
+      <div class="sheet-head">
+        <div>
+          <p class="manage-kicker">Book details</p>
+          <h2 id="cover-picker-heading" class="manage-leaf-title">Change cover</h2>
+        </div>
+        <button id="cover-picker-close" class="manage-leaf-close icon-button" type="button" aria-label="Close change cover" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p class="sheet-note sheet-truth">JPEG, PNG or WebP up to 4 MB. Kept on this device, never in the EPUB.</p>
+      <details class="ui-disclosure sheet-disclosure">
+        <summary>About covers and sync</summary>
+        <p class="sheet-note">
+          Choose a JPEG, PNG or WebP image up to 4 MB. It is kept on this device, included in your library
+          export and carried by your own configured sync; the stored EPUB is never changed.
+        </p>
+      </details>
+      <div class="cover-picker-body">
+        <div id="cover-picker-preview" class="cover-picker-preview" aria-live="polite"></div>
+        <div class="cover-picker-controls">
+          <button id="cover-picker-choose" class="tool-button" type="button"><span class="g-icon-slot" data-icon="image" data-icon-size="sm" aria-hidden="true"></span><span>Choose image</span></button>
+          <input id="cover-picker-file" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="Choose cover image" />
+          <p id="cover-picker-filename" class="cover-picker-status"></p>
+          <p id="cover-picker-error" class="field-error" role="alert"></p>
+          <div class="cover-picker-actions">
+            <button id="cover-picker-apply" type="button" class="tool-button primary" disabled>Apply cover</button>
+            <button id="cover-picker-cancel" type="button" class="tool-button">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <p id="cover-picker-status" class="manage-leaf-status" role="status" aria-live="polite"></p>
+    </aside>
+
+    <aside id="quickfind-dialog" class="quickfind-dialog dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="quickfind-heading" hidden>
+      <div class="quickfind-head">
+        <span class="g-icon-slot field-icon" data-icon="search" data-icon-size="md" aria-hidden="true"></span>
+        <h2 id="quickfind-heading" class="visually-hidden">Quick find</h2>
+        <label class="visually-hidden" for="quickfind-input">Quick find books, marks, collections, destinations or actions</label>
+        <input id="quickfind-input" class="quickfind-input" type="text" role="combobox" aria-expanded="false" aria-controls="quickfind-listbox" aria-autocomplete="list" aria-activedescendant="" placeholder="Find a book, mark, collection or action…" autocomplete="off" spellcheck="false" />
+        <button id="quickfind-close" type="button" class="icon-button" aria-label="Close Quick find" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p id="quickfind-status" class="quickfind-status" role="status" aria-live="polite"></p>
+      <div id="quickfind-listbox" class="quickfind-listbox" role="listbox" aria-label="Quick find results" tabindex="-1"></div>
+      <div class="quickfind-foot">
+        <button id="quickfind-details" type="button" hidden><span class="g-icon-slot" data-icon="info" data-icon-size="sm" aria-hidden="true"></span><span>Details for selected book</span></button>
+        <span id="quickfind-hint" class="quickfind-hint">Arrows move · Enter opens · Esc closes</span>
+      </div>
+    </aside>
+
+    <aside id="backup-dialog" class="backup-dialog dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="backup-heading" hidden>
+      <div class="sheet-head">
+        <div>
+          <p class="manage-kicker">Settings · Library &amp; data</p>
+          <h2 id="backup-heading" class="manage-leaf-title">Back up</h2>
+        </div>
+        <button id="backup-close" class="manage-leaf-close icon-button" type="button" aria-label="Close back up" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p class="sheet-note sheet-truth">Choose a full backup (books + reading data) or reading data only. Files are not encrypted and contain no sync tokens or passphrases.</p>
+      <details class="ui-disclosure sheet-disclosure">
+        <summary>About backup contents and exclusions</summary>
+        <p class="sheet-note">
+          Choose what to include. A complete full backup carries every registered reader section: book
+          files, positions, marks, notes, tags, organisation, edited book records, custom covers, reading
+          history, preferences and saved UI state. It includes a section manifest of counts and checksums.
+          Reading data only carries the same reader sections without book files, and applies only to
+          matching books already on this device. Device-local Recently removed (the kept copy and its
+          journal) is excluded from backup files.
+        </p>
+      </details>
+      <fieldset class="backup-parts">
+        <legend class="manage-leaf-heading">What to include</legend>
+        <label class="radio-row">
+          <input type="radio" name="backup-mode" value="full" checked />
+          <span><strong>Full backup</strong>: book files and all reading data</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="backup-mode" value="reading" />
+          <span><strong>Reading data only</strong>: no book files</span>
+        </label>
+      </fieldset>
+      <p id="backup-counts" class="backup-counts" role="status" aria-live="polite"></p>
+      <p id="backup-warning" class="backup-warning">
+        This file is not encrypted and contains no sync tokens or passphrases. It contains your books and
+        notes. Store it somewhere private.
+      </p>
+      <p id="backup-progress" class="manage-leaf-status" role="status" aria-live="polite"></p>
+      <p id="backup-error" class="field-error" role="alert"></p>
+      <p id="backup-receipt" class="backup-receipt" hidden></p>
+      <div class="sheet-actions">
+        <button id="backup-cancel" type="button">Cancel</button>
+        <button id="backup-run" type="button" class="tool-button primary" aria-describedby="backup-error">Create backup</button>
+      </div>
+    </aside>
+
+    <aside id="restore-dialog" class="restore-dialog dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="restore-heading" hidden>
+      <div class="sheet-head">
+        <div>
+          <p class="manage-kicker">Settings · Library &amp; data</p>
+          <h2 id="restore-heading" class="manage-leaf-title">Restore preview</h2>
+        </div>
+        <button id="restore-close" class="manage-leaf-close icon-button" type="button" aria-label="Close restore preview" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+
+      <div id="restore-view-verifying" class="restore-stage">
+        <p class="restore-progress" role="status" aria-live="polite">Checking the backup before changing anything…</p>
+      </div>
+
+      <div id="restore-view-error" class="restore-stage" hidden>
+        <p id="restore-error" class="field-error" role="alert"></p>
+        <div id="restore-error-list" class="restore-damaged"></div>
+        <div class="sheet-actions">
+          <button id="restore-error-close" type="button" aria-describedby="restore-error">Close</button>
+        </div>
+      </div>
+
+      <div id="restore-view-preview" class="restore-stage" hidden>
+        <div id="restore-summary" class="restore-summary"></div>
+        <div id="restore-warnings" class="restore-warnings"></div>
+        <div id="restore-groups" class="restore-groups"></div>
+        <div id="restore-damaged" class="restore-damaged"></div>
+        <div id="restore-missing" class="restore-missing"></div>
+        <div id="restore-conflicts" class="restore-conflicts"></div>
+        <p id="restore-zero" class="restore-zero" hidden>
+          No changes needed. Everything in this backup already matches this device.
+        </p>
+        <p id="restore-progress" class="restore-progress" role="status" aria-live="polite"></p>
+        <p id="restore-apply-error" class="field-error" role="alert"></p>
+        <div class="sheet-actions">
+          <button id="restore-cancel" type="button">Cancel</button>
+          <button id="restore-apply" type="button" class="tool-button primary" aria-describedby="restore-apply-error">Apply import</button>
+        </div>
+      </div>
+
+      <div id="restore-view-receipt" class="restore-stage" hidden>
+        <h3 id="restore-receipt-heading" class="restore-receipt-heading" tabindex="-1">Import complete</h3>
+        <div id="restore-receipt" class="restore-receipt" role="status" aria-live="polite"></div>
+        <div id="restore-receipt-actions" class="sheet-actions">
+          <button id="restore-undo" type="button">Undo this import</button>
+          <button id="restore-retry" type="button" hidden>Review import again</button>
+          <button id="restore-done" type="button" class="tool-button primary">Done</button>
+        </div>
+      </div>
+
+      <div id="restore-view-undo" class="restore-stage" hidden>
+        <h3 id="undo-confirm-heading" class="restore-receipt-heading" tabindex="-1">Undo last import</h3>
+        <p id="undo-confirm-text" class="restore-summary"></p>
+        <p id="undo-progress" class="restore-progress" role="status" aria-live="polite"></p>
+        <div id="undo-result" class="restore-receipt" hidden></div>
+        <div class="sheet-actions">
+          <button id="undo-confirm" type="button" hidden>Undo import</button>
+          <button id="undo-cancel" type="button" hidden>Cancel</button>
+          <button id="undo-done" type="button" class="tool-button primary" hidden>Done</button>
+        </div>
+      </div>
+    </aside>
+
+    <aside id="recover-dialog" class="recover-dialog dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="recover-heading" hidden>
+      <div class="sheet-head">
+        <div>
+          <p class="manage-kicker">Settings · Library &amp; data</p>
+          <h2 id="recover-heading" class="manage-leaf-title" tabindex="-1">Recover library</h2>
+        </div>
+        <button id="recover-close" class="manage-leaf-close icon-button" type="button" aria-label="Close recover library" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p class="sheet-note sheet-truth">Recovery is separate from Verify and asks for confirmation first. Nothing is deleted or overwritten.</p>
+      <details class="ui-disclosure sheet-disclosure">
+        <summary>About recovery and quarantine</summary>
+        <p class="sheet-note">
+          Recovery is separate from Verify and asks for confirmation before doing anything. It finishes any
+          interrupted storage update and keeps a safe copy of damaged saved documents in quarantine so they
+          are set aside. Stored book files, covers, unlisted files and previously quarantined bytes are never
+          deleted, overwritten or silently repaired.
+        </p>
+      </details>
+      <p id="recover-status" class="manage-leaf-status" role="status" aria-live="polite"></p>
+      <div class="sheet-actions">
+        <button id="recover-cancel" type="button">Cancel</button>
+        <button id="recover-confirm" type="button" class="tool-button primary">Recover and set aside damaged documents</button>
+      </div>
+    </aside>
+
+    <aside id="welcome" class="welcome-sheet dialog-sheet" role="dialog" aria-modal="true" aria-labelledby="welcome-heading" hidden>
+      <p class="manage-kicker">Welcome</p>
+      <h2 id="welcome-heading" class="manage-leaf-title">A quiet place for your own books</h2>
+      <p class="welcome-intro">
+        Quick find jumps to a book, mark or action; everything stays on this device.
+      </p>
+      <ol class="welcome-steps">
+        <li>
+          <h3><span class="g-icon-slot" data-icon="plus" data-icon-size="sm" aria-hidden="true"></span><span>Add a book</span></h3>
+          <p>Choose a DRM-free EPUB from this device. It stays here, offline.</p>
+        </li>
+        <li>
+          <h3><span class="g-icon-slot" data-icon="type" data-icon-size="sm" aria-hidden="true"></span><span>Read and adjust in Aa</span></h3>
+          <p>Use the Aa control<span class="kbd-hint"> (or press <kbd>m</kbd>)</span> for text size, theme tone, reading mode and Contents.</p>
+        </li>
+        <li>
+          <h3><span class="g-icon-slot" data-icon="notebook-pen" data-icon-size="sm" aria-hidden="true"></span><span>Marks, notes and Notebook</span></h3>
+          <p>Select words and choose Highlight; marks and notes appear in Notebook by book and chapter.</p>
+        </li>
+      </ol>
+      <div class="welcome-actions">
+        <button id="welcome-skip" type="button" class="tool-button">Skip</button>
+        <button id="welcome-start" type="button" class="tool-button primary">Begin</button>
+      </div>
+      <p class="welcome-foot">You can reopen this any time from Help → Show welcome again.</p>
+    </aside>
+
+    <aside id="purge-dialog" class="purge-dialog dialog-sheet" role="alertdialog" aria-modal="true" aria-labelledby="purge-heading" hidden>
+      <div class="sheet-head">
+        <div>
+          <p class="manage-kicker">Settings · Library &amp; data</p>
+          <h2 id="purge-heading" class="manage-leaf-title" tabindex="-1">Delete permanently</h2>
+        </div>
+        <button id="purge-close" class="manage-leaf-close icon-button" type="button" aria-label="Close delete permanently" title="Close"><span class="g-icon-slot" data-icon="x" data-icon-size="md" aria-hidden="true"></span></button>
+      </div>
+      <p id="purge-text" class="sheet-note"></p>
+      <p id="purge-status" class="manage-leaf-status" role="status" aria-live="polite"></p>
+      <div class="sheet-actions">
+        <button id="purge-cancel" type="button">Cancel</button>
+        <button id="purge-confirm" type="button" class="danger-action" aria-describedby="purge-text">Delete permanently</button>
+      </div>
+    </aside>
+
+    <div id="sr-announce" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/app/shell/main.js"></script>
+    <script type="module" src="/app/library/durable.js"></script>
+    <script type="module" src="/app/sync/settings.js"></script>
+    <script type="module" src="/app/sync/shelf-sync.js"></script>
+    <script type="module" src="/app/notebook/notebook.js"></script>
+    <script type="module" src="/app/surface/copy.js"></script>
+    <script type="module" src="/app/surface/polish.js"></script>
+  </body>
+</html>
