@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gutter — a quiet, local-first EPUB reader</title>
     <meta name="description" content="Gutter is a quiet, local-first EPUB reader with anchored margin notes, a Notebook index, whole-library custody and optional sync through your own private GitHub and Hugging Face remotes." />
-    <meta name="theme-color" content="#2f2a24" />
+    <meta name="theme-color" content="#f7f3ea" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="brand/mark.svg" type="image/svg+xml" />
     <meta property="og:title" content="Gutter — a quiet reader with notes in the margin" />
     <meta property="og:description" content="Download Gutter 0.1.0 for Ubuntu/Debian, Fedora, openSUSE, Arch/Omarchy, any Linux, Windows or Android. Free, local-first, MIT." />
@@ -28,15 +29,48 @@
         --mustard: #c9a227;
         --accent: #7a6114;
         --rule: #d8cfbd;
+        --on-mustard: #2f2a24;
+        --mustard-hover: #d4ae35;
         --serif: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
         --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
       }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #f2ecdf;
+        --ink-2: #d9d0bf;
+        --paper: #171512;
+        --paper-2: #1e1b16;
+        --card: #221f19;
+        --quiet: #b9af9d;
+        --mustard: #d4b04a;
+        --mustard-hover: #e0bd55;
+        --accent: #e2c15e;
+        --rule: #3b352c;
+        --on-mustard: #2f2a24;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.js) {
+          color-scheme: dark;
+          --ink: #f2ecdf;
+          --ink-2: #d9d0bf;
+          --paper: #171512;
+          --paper-2: #1e1b16;
+          --card: #221f19;
+          --quiet: #b9af9d;
+          --mustard: #d4b04a;
+          --mustard-hover: #e0bd55;
+          --accent: #e2c15e;
+          --rule: #3b352c;
+          --on-mustard: #2f2a24;
+        }
+      }
       *, *::before, *::after { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
       html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
-      body { border-top: 4px solid var(--mustard); font-family: var(--serif); font-size: 19px; line-height: 1.62; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+      body { font-family: var(--serif); font-size: 19px; line-height: 1.62; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
       ::selection { background: rgba(201, 162, 39, 0.35); color: var(--ink); }
+      html[data-theme="dark"] ::selection { background: rgba(212, 176, 74, 0.45); color: var(--paper); }
       img { max-width: 100%; height: auto; display: block; }
       a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
       a:hover { color: var(--accent); }
@@ -62,9 +96,27 @@
       .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; margin-right: auto; }
       .brand .mark { width: 34px; height: 34px; }
       .brand .wordmark { width: 120px; height: auto; }
+      .brand .wordmark-light { display: none; }
+      html[data-theme="dark"] .brand .wordmark-dark { display: none; }
+      html[data-theme="dark"] .brand .wordmark-light { display: block; }
+      @media (prefers-color-scheme: dark) {
+        html:not(.js) .brand .wordmark-dark { display: none; }
+        html:not(.js) .brand .wordmark-light { display: block; }
+      }
       nav.primary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-family: var(--sans); font-size: 0.88rem; }
       nav.primary a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1px; color: var(--quiet); text-decoration: none; border-bottom: 1px solid transparent; }
       nav.primary a:hover { color: var(--ink); border-bottom-color: var(--mustard); }
+      .masthead-tools { display: flex; align-items: center; gap: 8px; font-family: var(--sans); }
+      .star-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+      .star-link:hover { border-color: var(--mustard); color: var(--accent); }
+      .star-link svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--accent); }
+      .theme-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--rule); border-radius: 3px; background: transparent; color: var(--ink); }
+      .theme-toggle:hover { border-color: var(--mustard); color: var(--accent); }
+      .theme-toggle svg { width: 18px; height: 18px; }
+      .theme-toggle .icon-sun { display: none; }
+      html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+      html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+      html:not(.js) .theme-toggle { display: none; }
 
       /* Title page first screen */
       .titlepage { padding: clamp(30px, 6vh, 58px) 0 clamp(46px, 8vh, 82px); }
@@ -72,8 +124,8 @@
       .lede { font-size: clamp(1.08rem, 1.6vw, 1.22rem); line-height: 1.55; color: var(--quiet); max-width: 32em; margin: 0 0 26px; }
       .title-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 20px; }
       .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 3px; font-family: var(--sans); font-size: 0.95rem; font-weight: 600; text-decoration: none; }
-      .btn.primary { background: var(--mustard); border-color: var(--mustard); color: var(--ink); }
-      .btn.primary:hover { background: #d4ae35; border-color: #d4ae35; color: var(--ink); }
+      .btn.primary { background: var(--mustard); border-color: var(--mustard); color: var(--on-mustard); }
+      .btn.primary:hover { background: var(--mustard-hover); border-color: var(--mustard-hover); color: var(--on-mustard); }
       .text-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--sans); font-size: 0.9rem; color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
       .text-link:hover { color: var(--ink); }
       .title-facts { font-family: var(--sans); font-size: 0.82rem; line-height: 1.55; color: var(--quiet); margin: 0; }
@@ -198,10 +250,14 @@
         body { font-size: 17px; }
         .wrap { width: min(1160px, calc(100% - 36px)); }
         .masthead { padding-top: 10px; }
-        .masthead-inner { padding-bottom: 8px; gap: 2px 20px; }
+        .masthead-inner { padding-bottom: 8px; gap: 2px 10px; }
+        .brand { margin-right: 0; }
         .brand .mark { width: 30px; height: 30px; }
         .brand .wordmark { width: 120px; }
-        nav.primary { gap: 0 12px; font-size: 0.82rem; }
+        .masthead-tools { margin-left: auto; gap: 6px; order: 2; }
+        .star-link { padding: 0 9px; font-size: 0.8rem; }
+        .star-link .star-long { display: none; }
+        nav.primary { order: 3; flex-basis: 100%; gap: 0 12px; font-size: 0.82rem; }
         nav.primary a { min-height: 44px; }
         .titlepage { padding-top: 16px; padding-bottom: 42px; }
         h1 { font-size: clamp(2.08rem, 9.2vw, 2.5rem); margin-bottom: 14px; }
@@ -225,7 +281,20 @@
         *, *::before, *::after { transition: none !important; animation: none !important; }
       }
     </style>
-    <script>document.documentElement.classList.add('js');</script>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var prefersDark = false;
+        try { prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) {}
+        var theme = prefersDark ? 'dark' : 'light';
+        try {
+          var saved = localStorage.getItem('gutter-site-theme');
+          if (saved === 'dark' || saved === 'light') theme = saved;
+        } catch (e) {}
+        root.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -233,7 +302,8 @@
       <div class="wrap masthead-inner">
         <a class="brand" href="index.html" aria-label="Gutter home">
           <img class="mark" src="brand/mark.svg" alt="" width="34" height="34" />
-          <img class="wordmark" src="brand/wordmark.svg" alt="Gutter" width="120" height="47" />
+          <img class="wordmark wordmark-dark" src="brand/wordmark.svg" alt="Gutter" width="120" height="47" />
+          <img class="wordmark wordmark-light" src="brand/wordmark-light.svg" alt="Gutter" width="120" height="47" />
         </a>
         <nav class="primary" aria-label="Primary">
           <a href="#install">Install</a>
@@ -241,8 +311,17 @@
           <a href="#shelf">Shelf</a>
           <a href="#limits">Limits</a>
           <a href="#docs">Docs</a>
-          <a href="#" data-repo-path="">GitHub</a>
         </nav>
+        <div class="masthead-tools">
+          <a class="star-link" href="#" data-repo-path="" aria-label="Star on GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.28 5.83.85-4.22 4.11.996 5.8L12 16.8l-5.21 2.74.995-5.8L3.57 9.63l5.83-.85L12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+            <span>Star<span class="star-long"> on GitHub</span></span>
+          </a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 7 7 0 1 0 20.5 14.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M12 2.8v2.2M12 19v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.8 12H5M19 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -536,6 +615,38 @@
         const detectedEl = $('#detected');
         const heroBtn = $('#hero-download');
         const linuxHint = $('#linux-hint');
+        const themeToggle = $('#theme-toggle');
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        const themeKey = 'gutter-site-theme';
+
+        function applyTheme(theme, persist) {
+          const dark = theme === 'dark';
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (themeMeta) themeMeta.setAttribute('content', dark ? '#171512' : '#f7f3ea');
+          if (themeToggle) {
+            themeToggle.setAttribute('aria-pressed', String(dark));
+            themeToggle.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+          }
+          if (persist) {
+            try { localStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch (e) {}
+          }
+        }
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+          });
+        }
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+        try {
+          const mq = window.matchMedia('(prefers-color-scheme: dark)');
+          if (mq && typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', (e) => {
+              let hasSaved = false;
+              try { hasSaved = Boolean(localStorage.getItem(themeKey)); } catch (err) {}
+              if (!hasSaved) applyTheme(e.matches ? 'dark' : 'light', false);
+            });
+          }
+        } catch (e) {}
 
         $$('a[data-repo-path]').forEach((a) => {
           const rel = a.dataset.repoPath;
