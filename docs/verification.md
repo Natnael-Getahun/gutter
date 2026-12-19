@@ -471,4 +471,7 @@ owner-supplied desktop capture `docs/screenshots/library-sync-2000x1125.png`
 wording from "Linux/Omarchy" to the supported Debian/Ubuntu, Fedora/RHEL/
 openSUSE, Arch/Omarchy and universal Linux paths. The tag, release assets,
 verification commit and download counts were not changed. This note is
-post-release and is not part of the verified tag tree.
+post-release and is not part of the verified tag tree. The capture was later
+replaced in place with a lighter owner-supplied capture (2000×1086) showing
+"Sync is set up on this device. Automatic sync is on."; the README and site
+shelf section both use the lighter image.

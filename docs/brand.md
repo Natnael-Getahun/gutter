@@ -154,6 +154,8 @@ point at the new mark.
     index by book and chapter.
   - `docs/screenshots/settings-1440x900.png` — Settings with sync setup.
   - `docs/screenshots/shelf-continue-1440x900.png` — Continue reading strip.
+  - `docs/screenshots/library-sync-2000x1125.png` (with `.webp`) — owner-supplied
+    lighter library capture: Continue reading, four covers and sync status.
 
 All shipped screenshots, OG art, video and icons are original Gutter work
 captured or drawn for this repository; there are no third-party reference
