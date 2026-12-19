@@ -461,3 +461,14 @@ hashes and the same honest limits.
   release to proceed with the annotated reading-page plate only and approved
   the redesigned social-preview card; final subjective taste on the plate
   remains the owner's judgement.
+
+
+## Post-release docs note (2026-12-19)
+
+After tag `v0.1.0` was published, `main` received a docs-only update adding the
+owner-supplied desktop capture `docs/screenshots/library-sync-2000x1125.png`
+(with a WebP copy) to the README and the install page, and broadening the Linux
+wording from "Linux/Omarchy" to the supported Debian/Ubuntu, Fedora/RHEL/
+openSUSE, Arch/Omarchy and universal Linux paths. The tag, release assets,
+verification commit and download counts were not changed. This note is
+post-release and is not part of the verified tag tree.

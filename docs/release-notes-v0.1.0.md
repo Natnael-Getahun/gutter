@@ -26,7 +26,7 @@ margin notes, whole-library custody and optional bring-your-own sync.
   iterations) and never in backups; manual default, automatic opt-in.
 - **Packaging:** native Linux packages for Debian/Ubuntu (`.deb`),
   Fedora/RHEL/openSUSE (`.rpm`) and Arch/Omarchy/Manjaro (`.pkg.tar.zst`), plus
-  the universal Linux tarball, Omarchy/desktop launcher, `.desktop` entry and
+  the universal Linux tarball, Linux/desktop launcher, `.desktop` entry and
   systemd user example; Windows PowerShell/CMD launchers; signed Android APK
   (`dev.gutter.reader`, versionName `0.1.0`, versionCode `10`); static PWA zip;
   CI, release and download-count workflows; install page with system detection

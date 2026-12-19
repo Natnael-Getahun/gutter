@@ -2,7 +2,8 @@
 
 ## What is Gutter?
 
-A quiet, local-first EPUB reader for the web, Linux/Omarchy, Windows and
+A quiet, local-first EPUB reader for the web, Linux (Debian/Ubuntu,
+Fedora/RHEL/openSUSE, Arch/Omarchy and other distributions), Windows and
 Android. Your books, reading positions, marks, notes and history stay on your
 device unless you choose to sync them with your own private GitHub repository
 and Hugging Face dataset. It is MIT-licensed and dependency-free at runtime.

@@ -1,7 +1,8 @@
 # Install and launch Gutter
 
-Gutter 0.1.0 ships from one dependency-free tree to Linux/Omarchy, Windows,
-Android and any static HTTPS host. The install page (served from `docs/` as the
+Gutter 0.1.0 ships from one dependency-free tree to Linux (Debian/Ubuntu,
+Fedora/RHEL/openSUSE, Arch/Omarchy and other distributions), Windows, Android
+and any static HTTPS host. The install page (served from `docs/` as the
 repository homepage on GitHub Pages) detects your platform and links the right
 GitHub Release asset and command. All release files are also listed on the
 project's v0.1.0 GitHub Release. All commands below assume you are in the
@@ -34,7 +35,7 @@ npm run serve
 browser with OPFS support. `PORT=4391 npm run serve` chooses another loopback
 port; keep your own test port away from any service already listening on loopback.
 
-## Linux / Omarchy
+## Linux (Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch/Omarchy, other)
 
 ### Native packages (recommended)
 
@@ -81,7 +82,7 @@ The repository also includes a relocatable launcher and desktop files in
   using `%h` placeholders. It only starts the loopback server; open the URL in
   your browser, or edit it to launch your browser too.
 
-A typical Omarchy or general Linux install (per-user, no admin):
+A manual per-user Linux install (any distribution, no admin):
 
 ```sh
 # from the extracted release archive or repository root

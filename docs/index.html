@@ -134,6 +134,7 @@
 
       .shots-band { background: var(--paper-2); }
       .shots { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+      figure.shot.featured { margin-bottom: 20px; }
       figure.shot { margin: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--card); }
       figure.shot figcaption { font-size: 0.84rem; color: var(--quiet); padding: 10px 14px; border-top: 1px solid var(--rule); }
       .phone-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 20px; align-items: start; }
@@ -367,7 +368,14 @@
     <section class="band shots-band" id="screenshots" aria-labelledby="screenshots-heading">
       <div class="wrap">
         <h2 id="screenshots-heading">The real app at desktop and phone widths</h2>
-        <p class="section-intro">Original captures of the shipped build: the shelf, a page with a margin note, and the same reader at 412 px.</p>
+        <p class="section-intro">Original captures of the shipped build: the library with Continue reading and sync status, a page with a margin note, and the same reader at 412 px.</p>
+        <figure class="shot featured">
+          <picture>
+            <source srcset="screenshots/library-sync-2000x1125.webp" type="image/webp" />
+            <img src="screenshots/library-sync-2000x1125.png" width="2000" height="1125" alt="Gutter library with Continue reading, four book cards with covers, search, filters and a sync status message reading Nothing new. Your library is on both devices." />
+          </picture>
+          <figcaption>Library with Continue reading, covers and sync status — 2000×1125.</figcaption>
+        </figure>
         <div class="shots">
           <figure class="shot">
             <img src="screenshots/notes-1440x900.png" width="1440" height="900" alt="A highlighted passage in Gutter with a margin note and leader line beside the text" />

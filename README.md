@@ -4,7 +4,8 @@
 
 Gutter is a quiet, local-first EPUB reader for people who want their own books,
 reading positions, notes and history to stay on their device. It is a free,
-MIT-licensed reader for Linux/Omarchy, Windows, Android and any modern browser,
+MIT-licensed reader for Linux (Debian/Ubuntu, Fedora/RHEL/openSUSE,
+Arch/Omarchy and other distributions), Windows, Android and any modern browser,
 with an original reading-first design and optional sync through your own private
 GitHub repository and Hugging Face dataset.
 
@@ -66,13 +67,21 @@ metadata. Details, including Android signing and the desktop entry, are in
 | **Accessibility** | Landmarks, one main heading per view, skip link, visible focus, labelled fields, live regions, 44 px phone targets, focus trapping and return, reduced motion/contrast and AA contrast. |
 | **Platforms** | Native Linux packages (`.deb`, `.rpm`, Arch `.pkg.tar.zst`, universal tarball) with launcher, desktop entry and systemd example; Windows PowerShell/CMD launchers; signed Android APK; static PWA; one dependency-free MIT codebase. |
 
+## Screenshots
+
+![Gutter library with Continue reading, book covers, search and sync status](docs/screenshots/library-sync-2000x1125.png)
+
+The library shelf with Continue reading, real covers, search, filters and sync
+status — a capture of the shipped app at desktop width. More screenshots at
+desktop and phone widths are in [`docs/screenshots/`](docs/screenshots/).
+
 ## Why Gutter
 
 Gutter is for the reader who wants a small, legible tool that respects the
 book and the person reading it. It puts reading first, keeps notes anchored in
 the margin, looks after the whole library, and lets you keep your own copy of
 the data. The whole app is plain ES modules with no runtime npm dependencies.
-More screenshots of the shipped app at desktop and phone widths are in
+Original captures of the shipped app at desktop and phone widths are in
 [`docs/screenshots/`](docs/screenshots/).
 
 ## How sync works — and its privacy caveat
@@ -106,10 +115,11 @@ form instead. Gutter never sends data anywhere else. See
   accounts and tokens.
 - **Not end-to-end encrypted sync.** Tokens are sealed on device, but remote
   files are not end-to-end encrypted by Gutter.
-- **Not a native desktop installer or auto-updater.** Desktop is a local Node
-  server plus a browser app window; Android is a WebView APK; there is no iOS
-  app. Sync tokens are never included in backups, and backups are unencrypted
-  JSON files.
+- **Not a self-contained native binary or auto-updater.** Desktop is a local
+  Node server plus a browser app window; Linux packages install a launcher,
+  desktop entry and icons but need Node.js 20+ and Chrome/Chromium. Android is
+  a WebView APK; there is no iOS app. Sync tokens are never included in
+  backups, and backups are unencrypted JSON files.
 - **A young v0.1.0 project** maintained by one person. Please report bugs and
   read the honest platform limits in [`docs/install.md`](docs/install.md).
 

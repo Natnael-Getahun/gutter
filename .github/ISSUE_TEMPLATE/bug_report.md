@@ -17,7 +17,7 @@ What you expected to happen instead.
 
 **Environment**
 - Gutter version: 0.1.0
-- Platform: Linux/Omarchy, Windows, Android, or static PWA
+- Platform: Linux (Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch/Omarchy, other), Windows, Android, or static PWA
 - Browser and version (for web/desktop/PWA):
 - Node version (if running the local server):
 

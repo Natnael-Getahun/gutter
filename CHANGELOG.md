@@ -31,7 +31,7 @@ Windows, Android and the web.
   small local Node server; installable as a static PWA on any HTTPS host.
 - Native Linux packages: Debian/Ubuntu `.deb`, Fedora/RHEL/openSUSE `.rpm`
   and Arch/Omarchy/Manjaro `.pkg.tar.zst`, plus the universal Linux tarball,
-  Omarchy/desktop launcher, desktop entry and optional systemd user example;
+  Linux/desktop launcher, desktop entry and optional systemd user example;
   Windows PowerShell and CMD launchers; signed Android WebView APK
   (`dev.gutter.reader`, versionName 0.1.0, versionCode 10).
 - Install page (GitHub Pages from `docs/`) with system detection and
