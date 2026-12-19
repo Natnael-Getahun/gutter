@@ -1,18 +1,18 @@
 {
   "schema": 1,
   "tag": "v0.1.0",
-  "generated_at": "2026-12-19T06:10:55.906Z",
+  "generated_at": "2026-12-19T12:33:17.118Z",
   "source": "GitHub Release asset download_count",
   "note": "Counts downloads of published release assets. Installing the PWA from a browser and downloading GitHub auto-generated source archives are not counted by GitHub.",
-  "total_all_assets": 11,
-  "total_installers": 9,
+  "total_all_assets": 15,
+  "total_installers": 13,
   "assets": [
     {
       "name": "gutter_0.1.0_all.deb",
       "label": "Debian / Ubuntu .deb",
       "platform": "Linux",
       "kind": "installer",
-      "downloads": 1,
+      "downloads": 3,
       "size": 1615586
     },
     {
@@ -36,7 +36,7 @@
       "label": "Linux universal tarball",
       "platform": "Linux",
       "kind": "installer",
-      "downloads": 1,
+      "downloads": 2,
       "size": 7718352
     },
     {
@@ -44,7 +44,7 @@
       "label": "Windows zip",
       "platform": "Windows",
       "kind": "installer",
-      "downloads": 1,
+      "downloads": 2,
       "size": 7769834
     },
     {
