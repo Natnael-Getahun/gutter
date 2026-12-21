@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "tag": "v0.1.0",
-  "generated_at": "2026-12-20T21:47:21.528Z",
+  "generated_at": "2026-12-21T15:49:14.792Z",
   "source": "GitHub Release asset download_count",
   "note": "Counts downloads of published release assets. Installing the PWA from a browser and downloading GitHub auto-generated source archives are not counted by GitHub.",
-  "total_all_assets": 19,
-  "total_installers": 17,
+  "total_all_assets": 20,
+  "total_installers": 18,
   "assets": [
     {
       "name": "gutter_0.1.0_all.deb",
@@ -52,7 +52,7 @@
       "label": "Android APK",
       "platform": "Android",
       "kind": "installer",
-      "downloads": 6,
+      "downloads": 7,
       "size": 1629383
     },
     {
